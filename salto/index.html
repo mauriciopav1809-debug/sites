@@ -34,10 +34,10 @@ h1{font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.15;marg
 .dot.live{animation:pulse 2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,166,107,.55)}70%{box-shadow:0 0 0 8px rgba(63,166,107,0)}100%{box-shadow:0 0 0 0 rgba(63,166,107,0)}}
 @media (prefers-reduced-motion:reduce){.dot.live{animation:none}}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 12px;margin:0 -14px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:5}
+.chips{display:flex;gap:10px;overflow-x:auto;padding:10px 14px 12px;margin:0 -14px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:5}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 13px var(--mono);cursor:pointer;white-space:nowrap}
-.chip small{color:var(--muted);font-weight:400;margin-left:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:13px 20px;min-height:50px;font:500 16px var(--mono);cursor:pointer;white-space:nowrap}
+.chip small{color:var(--muted);font-weight:400;margin-left:8px;font-size:13px}
 .chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--bg)}
 .chip[aria-pressed=true] small{color:inherit;opacity:.8}
 .chip.add{border-style:dashed;color:var(--green)}
@@ -78,7 +78,16 @@ h1{font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.15;marg
 .row.p1 .res span{color:var(--goldink)}
 .empty{padding:26px 16px;text-align:center;color:var(--muted);font:500 14px/1.5 var(--serif)}
 .sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 4px 8px}
-footer{margin-top:22px;text-align:center;font-size:11px;color:var(--muted);line-height:1.6}
+footer{margin-top:26px;font-size:12px;color:var(--muted);line-height:1.6}
+footer .aviso{text-align:center;font-size:11px;margin-bottom:14px}
+.juri{padding:16px}
+.juri .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.juri .quem{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--ink);margin:2px 0}
+.juri ul{margin:10px 0 12px;padding-left:18px;font-family:var(--serif);font-size:13px;line-height:1.5;color:var(--ink)}
+.juri li{margin-bottom:4px}
+.juri a.tel{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:700 14px var(--mono);color:var(--wine);text-decoration:none}
+.att{margin-left:auto;flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:11px 16px;min-height:46px;font:500 14px var(--mono);cursor:pointer}
+.att[disabled]{opacity:.6}
 footer button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:6px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 /* juiz */
@@ -113,7 +122,7 @@ input.big{font-size:26px;font-weight:700;text-align:center;padding:10px}
 .final .lbl{color:var(--goldink)}
 .acoes{display:flex;justify-content:flex-end;margin:10px 0 0}
 @media print{
-  .chips,.tabs,#jbar,footer button,.sub,.acoes,.next:not(.final){display:none!important}
+  .chips,.tabs,#jbar,.att,.sub,.acoes,.next:not(.final){display:none!important}
   body{background:#fff;color:#000} .card{border-color:#bbb} .row{break-inside:avoid;padding:6px 10px}
   .row.p1,.row.p2,.row.p3,.final{background:#fff!important;-webkit-print-color-adjust:exact}
   h1{font-size:20px} header{padding:0 0 6px} .logo{width:44px;height:44px}
@@ -128,12 +137,26 @@ input.big{font-size:26px;font-weight:700;text-align:center;padding:10px}
       <h1 id="titulo">Hípica da Veiga</h1>
       <div class="sub"><i class="dot" id="dot"></i><span id="status">Carregando…</span></div>
     </div>
+    <button class="att" id="att" type="button">Atualizar</button>
   </header>
   <nav class="chips" id="chips" aria-label="Provas"></nav>
   <main id="main"><div class="card empty">Carregando resultados…</div></main>
   <footer>
-    Resultados extraoficiais, sujeitos à conferência do júri.<br>
-    1º Ten Cav Veiga · Espora Dourada nº 1370
+    <div class="aviso">Resultados extraoficiais, sujeitos à conferência do júri.</div>
+    <section class="card juri">
+      <div class="lbl">Júri e apuração</div>
+      <div class="quem">1º Ten Cav Maurício Pereira do Amaral Veiga</div>
+      <div>Espora Dourada nº 1370</div>
+      <ul>
+        <li>Oficial de Cavalaria formado pela Academia Militar das Agulhas Negras (AMAN)</li>
+        <li>Especialista em Equitação, Curso de Instrutor de Equitação da Escola de Equitação do Exército (2025)</li>
+        <li>Curso de Formação para Desenhador de Percurso de Salto, CBH (2025)</li>
+        <li>Curso de Formação para Juiz de Hipismo Completo, CBH (2025)</li>
+        <li>Curso Avançado das Bases Teóricas da Equitação, com Ruy Menescal Couto (2025)</li>
+        <li>Curso Básico de Equoterapia, ANDE-BRASIL (2025)</li>
+      </ul>
+      <a class="tel" href="https://wa.me/5521997747101">(21) 99774-7101</a>
+    </section>
   </footer>
 </div>
 <script>
@@ -194,13 +217,14 @@ function detalhe(r){
   function aplicar(v){
     titulo=v.titulo||''; provas=(v.provas||[]).map(lerProva);
   }
-  function ciclo(){
-    if(document.hidden||buscando) return;
-    buscando=true;
+  function ciclo(forcar){
+    if((document.hidden&&!forcar)||buscando) return;
+    buscando=true; if(forcar){ $('att').disabled=true; $('att').textContent='Atualizando…'; }
+    var fim=function(){ $('att').disabled=false; $('att').textContent='Atualizar'; };
     buscar().then(function(v){
-      buscando=false; ultimaOk=Date.now(); erro=''; aplicar(v); LS.set('salto:cache',v); escolher(); render(); primeira=false; tick();
+      buscando=false; fim(); ultimaOk=Date.now(); erro=''; aplicar(v); LS.set('salto:cache',v); escolher(); render(); primeira=false; tick();
     }).catch(function(){
-      buscando=false; erro='Sem conexão no momento. Tentando de novo…';
+      buscando=false; fim(); erro='Sem conexão no momento. Tentando de novo…';
       if(!provas.length) render(); tick();
     });
   }
@@ -269,10 +293,11 @@ function detalhe(r){
     if(b.dataset.prova){ sel=b.dataset.prova; selManual=true; render(); window.scrollTo(0,0); }
     if(b.dataset.modo){ modo=b.dataset.modo; render(); }
     if(b.dataset.a==='pdf') window.print();
+    if(b.id==='att') ciclo(true);
   });
   document.addEventListener('visibilitychange',function(){ if(!document.hidden) ciclo(); });
   var c=LS.get('salto:cache'); if(c&&c.provas&&!DEMO){ aplicar(c); escolher(); render(); }
-  ciclo(); setInterval(ciclo,8000+Math.floor(Math.random()*3000)); setInterval(tick,1000);
+  ciclo(); setInterval(function(){ciclo();},8000+Math.floor(Math.random()*3000)); setInterval(tick,1000);
 })();
 </script>
 </body>
