@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F4F3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Salto ao vivo">
+<meta name="robots" content="noindex">
+<title>Resultados ao vivo · Prova de Salto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F3EA; --card:#FFFFFF; --ink:#26302B; --muted:#77796F; --line:#E2DFD3;
+  --green:#2F4F3E; --sage:#DCE8DD; --gold:#F6E3A1; --goldink:#6B5310; --pod:#EDF3E8; --warn:#B4532A; --field:#FFFDF3;
+  --serif:'Lora',Georgia,serif; --mono:'Roboto Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141815; --card:#1D231F; --ink:#ECEEE8; --muted:#9BA197; --line:#2C342E;
+    --green:#9CCDB0; --sage:#26342B; --gold:#5A4A14; --goldink:#F6E3A1; --pod:#202B23; --warn:#F0A07E; --field:#161B17;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);-webkit-text-size-adjust:100%}
+body{padding:0 0 calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+header{padding:22px 0 10px}
+h1{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.15;margin:0;color:var(--green)}
+.sub{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:#3FA66B;flex:none}
+.dot.off{background:var(--warn)}
+.dot.live{animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(63,166,107,.55)}70%{box-shadow:0 0 0 8px rgba(63,166,107,0)}100%{box-shadow:0 0 0 0 rgba(63,166,107,0)}}
+@media (prefers-reduced-motion:reduce){.dot.live{animation:none}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 14px 12px;margin:0 -14px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:5}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 13px var(--mono);cursor:pointer;white-space:nowrap}
+.chip small{color:var(--muted);font-weight:400;margin-left:6px}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.8}
+.chip.add{border-style:dashed;color:var(--green)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.info{padding:14px 16px;margin-bottom:12px}
+.info h2{font-family:var(--serif);font-size:20px;margin:0 0 2px}
+.info .tipo{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.stat b{display:block;font-size:17px;font-weight:700}
+.stat span{font-size:11px;color:var(--muted)}
+.regra{font:500 13px/1.45 var(--serif);color:var(--muted);margin:10px 0 0}
+.next{display:flex;align-items:center;gap:10px;padding:11px 16px;margin-bottom:12px;background:var(--sage);border-color:transparent}
+.next .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--green);font-weight:700;flex:none}
+.next .who{font-family:var(--serif);font-weight:600;font-size:15px}
+.next .who small{font:400 12px var(--mono);color:var(--muted);margin-left:6px}
+.tabs{display:flex;gap:4px;margin:0 0 10px;background:var(--sage);border-radius:10px;padding:3px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--ink);font:500 13px var(--mono);padding:8px;border-radius:8px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--card);font-weight:700}
+.list{overflow:hidden}
+.row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.p1{background:var(--gold)}
+.row.p2,.row.p3{background:var(--pod)}
+.row.out{color:var(--muted)}
+.row.novo{animation:flash 2.4s ease-out}
+.row.tap{cursor:pointer}
+@keyframes flash{0%{box-shadow:inset 4px 0 0 #3FA66B}100%{box-shadow:inset 4px 0 0 transparent}}
+.pos{font-weight:700;font-size:18px;text-align:center}
+.row.p1 .pos{color:var(--goldink)}
+.pos.txt{font-size:11px;font-weight:700;letter-spacing:.04em}
+.nome{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.cav{font-size:12px;color:var(--muted);margin-top:2px}
+.row.p1 .cav{color:var(--goldink)}
+.res{text-align:right;white-space:nowrap}
+.res b{font-size:16px;font-weight:700}
+.res b small{font-size:11px;font-weight:400}
+.res span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.row.p1 .res span{color:var(--goldink)}
+.empty{padding:26px 16px;text-align:center;color:var(--muted);font:500 14px/1.5 var(--serif)}
+.sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 4px 8px}
+footer{margin-top:22px;text-align:center;font-size:11px;color:var(--muted);line-height:1.6}
+footer button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:6px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+/* juiz */
+.jbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--green);color:var(--bg);border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:12px}
+.jbar b{font-weight:700}
+.jbar button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:8px;font:500 12px var(--mono);padding:6px 9px;cursor:pointer}
+.form{padding:14px 16px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+input,select{width:100%;font:500 16px var(--mono);color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+input.big{font-size:26px;font-weight:700;text-align:center;padding:10px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:500 14px var(--mono);padding:12px 14px;min-height:46px;cursor:pointer}
+.btn.pri{background:var(--green);border-color:var(--green);color:var(--bg);font-weight:700}
+.btn.on{background:var(--green);border-color:var(--green);color:var(--bg)}
+.btn.warn{color:var(--warn)}
+.btn.sm{padding:8px 10px;min-height:38px;font-size:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns .btn{flex:1 1 auto}
+.editor{padding:14px;border-top:1px solid var(--line);background:var(--bg)}
+.editor .blk{margin-bottom:12px}
+.crono{display:flex;align-items:center;gap:8px;margin-top:8px}
+.crono .disp{flex:1;font-size:20px;font-weight:700;text-align:center}
+.calc{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
+.pin{max-width:320px;margin:30px auto;padding:20px;text-align:center}
+.pin input{text-align:center;letter-spacing:.3em;font-size:22px;margin:12px 0}
+.msg{font-size:12px;color:var(--warn);min-height:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="titulo">Hípica da Veiga</h1>
+    <div class="sub"><i class="dot" id="dot"></i><span id="status">Carregando…</span></div>
+  </header>
+  <div id="jbar"></div>
+  <nav class="chips" id="chips" aria-label="Provas"></nav>
+  <main id="main"><div class="card empty">Carregando resultados…</div></main>
+  <footer>
+    Resultados extraoficiais, sujeitos à conferência do júri.<br>
+    1º Ten Cav Veiga · Espora Dourada nº 1370<br>
+    <button id="btnJuiz" type="button">Área do júri</button>
+  </footer>
+</div>
+<datalist id="dlCav"></datalist><datalist id="dlCavalo"></datalist>
+<script>
+/*LOGIC-START*/
+var TIPOS=['Tempo ideal','Cronômetro','Sem cronômetro'];
+var STATUS=['ELIM','DES','FF','HC'];
+var STATUS_NOME={ELIM:'Eliminado',DES:'Desistente',FF:'Forfait',HC:'Hors concours'};
+function numBR(s){
+  if(s===null||s===undefined) return null;
+  if(typeof s==='number') return isFinite(s)?s:null;
+  s=String(s).trim(); if(s==='') return null;
+  var n=Number(s.replace(',','.'));
+  return (isNaN(n)||!isFinite(n))?null:n;
+}
+function r2(x){ return Math.round(x*100)/100; }
+function tempos(p){
+  var ext=numBR(p.ext), vel=numBR(p.vel), t={tc:null,tl:null,ti:null,li:null};
+  if(ext!==null&&vel!==null&&ext>0&&vel>0){
+    t.tc=Math.ceil(ext*60/vel-1e-9);
+    t.tl=2*t.tc;
+    if(p.tipo==='Tempo ideal'){ t.ti=Math.round(t.tc*95/100); t.li=t.ti-(t.tc-t.ti); }
+  }
+  return t;
+}
+// devolve linhas calculadas na ordem de entrada
+function apurar(p){
+  var t=tempos(p), semCron=p.tipo==='Sem cronômetro';
+  var rows=(p.comp||[]).map(function(c,i){
+    var tempo=numBR(c.tempo), faltas=numBR(c.faltas), st=(c.status||'').toUpperCase();
+    var r={id:c.id,ord:i+1,nome:c.nome,cavalo:c.cavalo,tempo:tempo,faltas:faltas,status:'',penTempo:null,total:null,dif:null,cls:null,julgado:false,key:null};
+    if(st){ r.status=st; r.julgado=true; return r; }
+    if(tempo===null && (faltas===null || !semCron)) return r;
+    var pen=0;
+    if(tempo!==null && t.tc!==null){
+      if(tempo>t.tl){ r.status='ELIM'; r.julgado=true; return r; }
+      if(tempo>t.tc) pen=Math.ceil(r2(tempo-t.tc)-1e-9);
+      else if(t.li!==null && tempo<t.li) pen=Math.ceil(r2(t.li-tempo)-1e-9);
+    }
+    r.penTempo=pen; r.total=(faltas||0)+pen; r.julgado=true;
+    if(t.ti!==null && tempo!==null) r.dif=r2(Math.abs(t.ti-tempo));
+    var sec=p.tipo==='Tempo ideal'?(r.dif||0):(p.tipo==='Cronômetro'?(tempo||0):0);
+    r.key=Math.round(r.total*100)*1000000+Math.round(sec*100);
+    return r;
+  });
+  rows.forEach(function(r){
+    if(r.key===null) return;
+    var n=1; rows.forEach(function(o){ if(o.key!==null&&o.key<r.key) n++; });
+    r.cls=n;
+  });
+  return {t:t,rows:rows};
+}
+function classificacao(rows){
+  var j=rows.filter(function(r){return r.julgado;});
+  j.sort(function(a,b){
+    var ac=a.cls===null?1:0, bc=b.cls===null?1:0;
+    if(ac!==bc) return ac-bc;
+    if(ac===0 && a.cls!==b.cls) return a.cls-b.cls;
+    if(ac===1 && a.status!==b.status) return STATUS.indexOf(a.status)-STATUS.indexOf(b.status);
+    return a.ord-b.ord;
+  });
+  return j;
+}
+function aguardando(rows){ return rows.filter(function(r){return !r.julgado;}); }
+function fmtT(n){ return n===null?'':n.toFixed(2).replace('.',','); }
+function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
+/*LOGIC-END*/
+
+(function(){
+  var ARQ='salto-veiga-2026-12';
+  var CAD_CAV=['Ana Clara Dadalt','Ana Clara de Luca','Antônia Paiva','Antonio Gomes','Augusto Figueiredo','Benjamim Miranda','Betina Botrel','Elisa Evangelista','Gabriely Pereira','Giovanna Ferreira','Helena Ferrari','Helena Souza','Helena Teixeira','Ísis Vieira','Larissa Pereira','Luiza','Luiza Tavares','Maitê Teixeira','Maria Eduarda Queiroz','Maria Petiti','Marina Martins','Olivia Reis','Oneida Menegati','Rafael Teixeira'];
+  var CAD_CAVALO=['Aquira','Aurora','Eros','Lili','Quiara','Sheik','Tordilho'];
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  var LS={get:function(k){try{return JSON.parse(localStorage.getItem(k)||'null');}catch(e){return null;}},
+          set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}},
+          del:function(k){try{localStorage.removeItem(k);}catch(e){}}};
+
+  // ---------- servidor (Coringa 1) ou simulação local para testes ----------
+  var BACKEND='https://script.google.com/macros/s/AKfycbwt3vHhHNXw-QENhINZwur2GnmpcLSSYLxUJ2U4cj8dDar7cq7BlskBKsBCce4ktAyt8g/exec';
+  var real=location.protocol!=='file:';
+  function pin(){ return LS.get('salto:pin')||''; }
+  function ok(r){ if(r&&r.ok) return r; var e=new Error(r&&r.erro||'erro'); e.servidor=true; throw e; }
+  function post(corpo){
+    return fetch(BACKEND,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(corpo),redirect:'follow'}).then(function(r){return r.json();}).then(ok);
+  }
+  function api(acao,dados){
+    if(real){
+      if(acao==='json.ler') return fetch(BACKEND+'?acao=ler&_='+Date.now(),{redirect:'follow'}).then(function(r){return r.json();}).then(ok);
+      if(acao==='json.salvar') return post({acao:'salvar',pin:pin(),valor:dados.valor});
+      if(acao==='entrar') return post({acao:'entrar',pin:dados.pin});
+    }
+    return new Promise(function(res,rej){
+      setTimeout(function(){
+        if(acao==='json.ler') res({ok:true,valor:LS.get('fake:'+dados.nome)});
+        else if(acao==='json.salvar'){ LS.set('fake:'+dados.nome,dados.valor); res({ok:true}); }
+        else if(acao==='entrar'){ if(dados.pin==='1370') res({ok:true}); else { var e=new Error('pin'); e.servidor=true; rej(e); } }
+        else rej(new Error('ação'));
+      },60);
+    });
+  }
+
+  // ---------- estado ----------
+  var estado=null;            // {rev,ts,titulo,provas:[{id,nome,tipo,ext,vel,comp:[{id,nome,cavalo,tempo,faltas,status}]}]}
+  var juiz=LS.get('salto:juiz')===1, verPublico=false;
+  var sel=null, selManual=false, modo='class', aberto=null, ultimaOk=0, erro='', vistos={}, primeira=true;
+  var pendente=false, salvando=false, carregouServidor=false, rascunho=null;
+  var crono={t0:0,rodando:false,timer:null};
+
+  function novoEstado(){ return {rev:0,ts:Date.now(),titulo:'Hípica da Veiga',provas:[]}; }
+  function prova(){ return estado&&estado.provas.filter(function(p){return p.id===sel;})[0]||null; }
+
+  function mudou(){
+    estado.rev=(estado.rev||0)+1; estado.ts=Date.now();
+    LS.set('salto:estado',estado); pendente=true; agendarSalvar(); render();
+  }
+  var tSalvar=null;
+  function agendarSalvar(ms){ clearTimeout(tSalvar); tSalvar=setTimeout(salvar,ms||700); }
+  function salvar(){
+    if(!juiz||!pendente||salvando) return;
+    if(!carregouServidor){ sincronizarJuiz(); return; }
+    salvando=true; var rev=estado.rev; barra();
+    api('json.salvar',{nome:ARQ,valor:estado}).then(function(){
+      salvando=false; ultimaOk=Date.now();
+      if(estado.rev===rev){ pendente=false; } else agendarSalvar(300);
+      barra(); tick();
+    }).catch(function(e){
+      salvando=false;
+      if(e&&e.servidor&&e.message==='pin'){ alert('A senha do júri não é mais aceita. Entre de novo.'); juiz=false; LS.del('salto:juiz'); LS.del('salto:pin'); iniciarPublico(); render(); return; }
+      barra(); agendarSalvar(5000);
+    });
+  }
+  // juiz: concilia cópia local com a do servidor antes de gravar qualquer coisa
+  function sincronizarJuiz(){
+    return api('json.ler',{nome:ARQ}).then(function(r){
+      var srv=r.valor, loc=LS.get('salto:estado');
+      carregouServidor=true; ultimaOk=Date.now(); erro='';
+      if(loc&&(!srv||(loc.rev||0)>(srv.rev||0))){ estado=loc; pendente=true; agendarSalvar(200); }
+      else if(srv){ estado=srv; LS.set('salto:estado',estado); if(!pendente) pendente=false; }
+      else if(!estado){ estado=novoEstado(); }
+      escolher(); render(); tick();
+    }).catch(function(){
+      erro='Sem conexão. Os lançamentos ficam guardados neste aparelho e sobem quando a internet voltar.';
+      var loc=LS.get('salto:estado'); if(!estado&&loc){ estado=loc; escolher(); }
+      render(); setTimeout(sincronizarJuiz,6000);
+    });
+  }
+  function lerPublico(){
+    if(document.hidden) return;
+    api('json.ler',{nome:ARQ}).then(function(r){
+      if(juiz) return;
+      ultimaOk=Date.now(); erro='';
+      if(r.valor){ estado=r.valor; LS.set('salto:cache',estado); }
+      else if(!estado) estado=novoEstado();
+      escolher(); render(); primeira=false; tick();
+    }).catch(function(){
+      if(juiz) return;
+      erro='Sem conexão no momento. Tentando de novo…';
+      if(!estado){ var c=LS.get('salto:cache'); if(c){estado=c; escolher();} }
+      render(); tick();
+    });
+  }
+
+  function escolher(){
+    if(!estado) return;
+    var ps=estado.provas;
+    if(sel&&ps.some(function(p){return p.id===sel;})&&(selManual||juiz)) return;
+    var alvo=null;
+    ps.forEach(function(p){ var a=apurar(p).rows; if(!alvo&&a.length&&aguardando(a).length&&classificacao(a).length) alvo=p; });
+    if(!alvo) ps.forEach(function(p){ var a=apurar(p).rows; if(!alvo&&a.length&&aguardando(a).length) alvo=p; });
+    if(!alvo){ var com=ps.filter(function(p){return (p.comp||[]).length;}); alvo=com[com.length-1]||ps[0]||null; }
+    if(sel&&ps.some(function(p){return p.id===sel;})&&!alvo) return;
+    sel=alvo?alvo.id:null;
+  }
+
+  // ---------- telas ----------
+  function barra(){
+    var j=$('jbar');
+    if(!juiz){ j.innerHTML=''; return; }
+    var s=salvando?'salvando…':(pendente?(carregouServidor?'alterações pendentes':'aguardando conexão'):'tudo salvo');
+    j.innerHTML='<div class="jbar"><span><b>Júri</b> · '+s+'</span><span><button data-a="pub">'+(verPublico?'Voltar a lançar':'Ver como público')+'</button> <button data-a="sair">Sair</button></span></div>';
+  }
+  function chips(){
+    var c=$('chips'); if(!estado){c.innerHTML='';return;}
+    var edit=juiz&&!verPublico;
+    var ps=estado.provas.filter(function(p){return edit||(p.comp||[]).length||p.id===sel;});
+    var h=ps.map(function(p){
+      var a=apurar(p).rows, t=a.length, j=classificacao(a).length;
+      return '<button class="chip" data-prova="'+esc(p.id)+'" aria-pressed="'+(p.id===sel)+'">'+esc(p.nome||'Prova')+(t?'<small>'+j+'/'+t+'</small>':'')+'</button>';
+    }).join('');
+    if(edit) h+='<button class="chip add" data-a="novaProva">+ Prova</button>';
+    c.innerHTML=h; c.style.display=(ps.length>1||edit)?'':'none';
+  }
+  function cabecalhoProva(p,ap){
+    var t=ap.t, h='<section class="card info"><div class="tipo">'+esc(p.tipo||'Prova')+'</div><h2>'+esc(p.nome||'Prova')+'</h2>', st=[];
+    if(t.tc!==null) st.push(['Tempo concedido',fmtN(t.tc)+' s']);
+    if(t.ti!==null) st.push(['Tempo ideal',fmtN(t.ti)+' s']);
+    if(t.li!==null) st.push(['Sem penalidade',fmtN(t.li)+' a '+fmtN(t.tc)+' s']);
+    if(t.tl!==null) st.push(['Tempo limite',fmtN(t.tl)+' s']);
+    if(st.length) h+='<div class="stats">'+st.map(function(s){return '<div class="stat"><b>'+esc(s[1])+'</b><span>'+esc(s[0])+'</span></div>';}).join('')+'</div>';
+    var regra=p.tipo==='Tempo ideal'?'Vence quem tiver menos pontos e chegar mais perto do tempo ideal.':
+      p.tipo==='Cronômetro'?'Vence quem tiver menos pontos; no empate, o menor tempo.':'Vence quem tiver menos pontos; empates dividem a colocação.';
+    return h+'<p class="regra">'+regra+'</p></section>';
+  }
+  function linha(p,r,opt){
+    var k=p.id+'#'+r.id, novo=r.julgado&&!vistos[k]&&!primeira&&!juiz;
+    if(r.julgado) vistos[k]=1;
+    var c='row'+(opt&&opt.tap?' tap':''), pos='', res='';
+    if(!r.julgado){ c+=' out'; pos='<div class="pos txt">'+r.ord+'º</div>'; res='<div class="res"><span>'+(opt&&opt.tap?'lançar':'aguardando')+'</span></div>'; }
+    else if(r.cls!==null){
+      if(r.cls===1)c+=' p1'; else if(r.cls<=3)c+=' p'+r.cls;
+      pos='<div class="pos">'+r.cls+'º</div>';
+      var det=[]; if(r.tempo!==null) det.push(fmtT(r.tempo)+' s');
+      if(r.dif!==null) det.push('dif. '+fmtT(r.dif));
+      var l2=r.penTempo?'<span>'+esc(fmtN(r.faltas||0)+' obst. + '+fmtN(r.penTempo)+' tempo')+'</span>':'';
+      res='<div class="res"><b>'+fmtN(r.total)+' <small>pts</small></b><span>'+esc(det.join(' · '))+'</span>'+l2+'</div>';
+    } else { c+=' out'; pos='<div class="pos txt">'+esc(r.status)+'</div>'; res='<div class="res"><span>'+esc(STATUS_NOME[r.status]||r.status)+'</span></div>'; }
+    if(novo)c+=' novo';
+    return '<div class="'+c+'"'+(opt&&opt.tap?' data-comp="'+esc(r.id)+'"':'')+'>'+pos+'<div><div class="nome">'+esc(r.nome)+'</div><div class="cav">'+(opt&&opt.tap&&r.julgado?'entrada '+r.ord+' · ':'')+esc(r.cavalo)+'</div></div>'+res+'</div>';
+  }
+  function telaPublica(){
+    var p=prova(); if(!p) return '<div class="card empty">'+esc(erro||'Nenhuma prova lançada ainda.')+'</div>';
+    var ap=apurar(p), rows=ap.rows, cl=classificacao(rows), ag=aguardando(rows), h=cabecalhoProva(p,ap);
+    if(ag.length) h+='<div class="card next"><span class="lbl">'+(cl.length?'Em seguida':'Primeiro a entrar')+'</span><span class="who">'+esc(ag[0].nome)+'<small>'+esc(ag[0].cavalo)+'</small></span></div>';
+    else if(cl.length) h+='<div class="card next"><span class="lbl">Prova encerrada</span><span class="who">'+cl.length+' conjunto'+(cl.length>1?'s':'')+' julgado'+(cl.length>1?'s':'')+'</span></div>';
+    h+='<div class="tabs" role="group"><button data-modo="class" aria-pressed="'+(modo==='class')+'">Classificação</button><button data-modo="ordem" aria-pressed="'+(modo==='ordem')+'">Ordem de entrada</button></div>';
+    if(!rows.length) h+='<div class="card empty">Ainda não há conjuntos lançados nesta prova.</div>';
+    else if(modo==='class'){
+      h+=cl.length?'<div class="card list">'+cl.map(function(r){return linha(p,r);}).join('')+'</div>':'<div class="card empty">Aguardando o primeiro resultado.</div>';
+      if(ag.length) h+='<div class="sec">Ainda vão entrar ('+ag.length+')</div><div class="card list">'+ag.map(function(r){return linha(p,r);}).join('')+'</div>';
+    } else h+='<div class="card list">'+rows.map(function(r){return linha(p,r);}).join('')+'</div>';
+    return h;
+  }
+  function editor(p,r,c){
+    var d=rascunho||{tempo:c.tempo===null||c.tempo===undefined?'':String(c.tempo).replace('.',','),faltas:c.faltas===null||c.faltas===undefined?'':String(c.faltas),status:c.status||''};
+    rascunho=d;
+    var h='<div class="editor" data-ed="'+esc(c.id)+'">';
+    h+='<div class="blk"><label for="edTempo">Tempo do percurso (s)</label><input class="big" id="edTempo" inputmode="decimal" autocomplete="off" placeholder="0,00" value="'+esc(d.tempo)+'">';
+    h+='<div class="crono"><button class="btn sm" data-a="crono">'+(crono.rodando?'Parar':'Cronômetro')+'</button><span class="disp" id="cronoDisp">'+(crono.rodando?'':'')+'</span><button class="btn sm" data-a="mais6">+6 s</button></div></div>';
+    h+='<div class="blk"><label for="edFaltas">Pontos em obstáculos</label><div class="btns">'+[0,4,8,12].map(function(v){return '<button class="btn'+(String(d.faltas)===String(v)?' on':'')+'" data-faltas="'+v+'">'+v+'</button>';}).join('')+'<input id="edFaltas" inputmode="numeric" autocomplete="off" style="flex:1 1 70px;text-align:center" placeholder="outro" value="'+esc(d.faltas)+'"></div></div>';
+    h+='<div class="blk"><label>Situação</label><div class="btns">'+STATUS.map(function(s){return '<button class="btn sm'+(d.status===s?' on':'')+'" data-status="'+s+'">'+s+'</button>';}).join('')+'</div></div>';
+    h+='<div class="btns"><button class="btn pri" data-a="gravar">Gravar resultado</button><button class="btn" data-a="fechar">Cancelar</button></div>';
+    h+='<div class="btns" style="margin-top:8px"><button class="btn sm" data-a="limpar">Limpar resultado</button><button class="btn sm" data-a="sobe">Subir na ordem</button><button class="btn sm" data-a="desce">Descer</button><button class="btn sm warn" data-a="remover">Remover</button></div>';
+    return h+'</div>';
+  }
+  function telaJuiz(){
+    var p=prova();
+    if(!p) return '<div class="card empty">Nenhuma prova criada.<br><br><button class="btn pri" data-a="novaProva">Criar a primeira prova</button></div>'+(erro?'<p class="msg">'+esc(erro)+'</p>':'');
+    var ap=apurar(p), t=ap.t, rows=ap.rows, h='';
+    if(erro) h+='<p class="msg">'+esc(erro)+'</p>';
+    h+='<section class="card form"><div class="grid2">';
+    h+='<div><label for="cfNome">Prova</label><input id="cfNome" data-cf="nome" value="'+esc(p.nome)+'" placeholder="0,60 m"></div>';
+    h+='<div><label for="cfTipo">Tipo</label><select id="cfTipo" data-cf="tipo">'+TIPOS.map(function(x){return '<option'+(p.tipo===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></div>';
+    h+='<div><label for="cfExt">Extensão (m)</label><input id="cfExt" data-cf="ext" inputmode="decimal" value="'+esc(p.ext===null||p.ext===undefined?'':p.ext)+'"></div>';
+    h+='<div><label for="cfVel">Velocidade (m/min)</label><input id="cfVel" data-cf="vel" inputmode="decimal" value="'+esc(p.vel===null||p.vel===undefined?'':p.vel)+'"></div></div>';
+    h+='<div class="calc">'+(t.tc===null?'Informe extensão e velocidade para calcular os tempos. Sem isso, o tempo não gera pontos.':
+      'Concedido '+t.tc+' s · Limite '+t.tl+' s'+(t.ti!==null?' · Ideal '+t.ti+' s · Sem penalidade de '+t.li+' a '+t.tc+' s':''))+'</div></section>';
+    h+='<div class="sec">Ordem de entrada ('+classificacao(rows).length+' de '+rows.length+' julgados) · toque para lançar</div>';
+    if(rows.length){
+      h+='<div class="card list">'+rows.map(function(r,i){
+        var c=p.comp[i]; return linha(p,r,{tap:true})+(aberto===c.id?editor(p,r,c):'');
+      }).join('')+'</div>';
+    }
+    h+='<section class="card form" style="margin-top:12px"><div class="grid2"><div><label for="nvNome">Cavaleiro / amazona</label><input id="nvNome" list="dlCav" autocomplete="off"></div><div><label for="nvCavalo">Cavalo</label><input id="nvCavalo" list="dlCavalo" autocomplete="off"></div></div><div class="btns" style="margin-top:10px"><button class="btn pri" data-a="addComp">Adicionar à ordem de entrada</button></div><p class="msg" id="nvMsg"></p></section>';
+    h+='<div class="btns" style="margin-top:6px"><button class="btn sm warn" data-a="delProva">Excluir esta prova</button></div>';
+    return h;
+  }
+  function telaPin(){
+    return '<div class="card pin"><div class="nome">Área do júri</div><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="senha"><div class="btns"><button class="btn pri" data-a="entrar">Entrar</button><button class="btn" data-a="cancelarPin">Voltar</button></div><p class="msg" id="pinMsg"></p></div>';
+  }
+  var pedindoPin=false;
+  function render(){
+    barra();
+    if(estado&&estado.titulo) $('titulo').textContent=estado.titulo;
+    $('btnJuiz').style.display=(juiz||pedindoPin)?'none':'';
+    if(pedindoPin){ $('chips').innerHTML=''; $('main').innerHTML=telaPin(); return; }
+    if(!estado){ $('main').innerHTML='<div class="card empty">'+esc(erro||'Carregando resultados…')+'</div>'; return; }
+    chips();
+    var foco=document.activeElement&&document.activeElement.id, edit=juiz&&!verPublico;
+    $('main').innerHTML=edit?telaJuiz():telaPublica();
+    if(edit&&foco&&$(foco)&&/^nv/.test(foco)) $(foco).focus();
+    var p=prova(); document.title=(p?(p.nome||'Prova')+' · ':'')+'Resultados ao vivo';
+    if(crono.rodando) pintarCrono();
+  }
+  function tick(){
+    var dot=$('dot'), s=$('status');
+    if(juiz&&!carregouServidor){ dot.className='dot off'; s.textContent='Conectando…'; return; }
+    if(!ultimaOk){ return; }
+    var d=Math.round((Date.now()-ultimaOk)/1000);
+    if(juiz){ dot.className='dot '+(pendente&&!salvando&&d>20?'off':'live'); s.textContent=pendente?'Enviando lançamentos…':'Lançamentos publicados'; return; }
+    var atras=d>60; dot.className='dot '+(atras?'off':'live');
+    s.textContent=atras?'Sem conexão · última atualização há '+(d<90?d+' s':Math.round(d/60)+' min'):'Ao vivo · atualizado há '+d+' s';
+  }
+  function pintarCrono(){ var e=$('cronoDisp'); if(e&&crono.rodando) e.textContent=fmtT((Date.now()-crono.t0)/1000)+' s'; }
+  function lerRascunho(){
+    if(!rascunho) return;
+    if($('edTempo')) rascunho.tempo=$('edTempo').value.trim();
+    if($('edFaltas')) rascunho.faltas=$('edFaltas').value.trim();
+  }
+  function fecharEditor(){ aberto=null; rascunho=null; clearInterval(crono.timer); crono.rodando=false; }
+
+  // ---------- ações ----------
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest('button,[data-comp]'); if(!b) return;
+    var a=b.dataset.a, p=prova();
+    if(b.id==='btnJuiz'){ pedindoPin=true; render(); if($('pin')) $('pin').focus(); return; }
+    if(b.dataset.prova){ sel=b.dataset.prova; selManual=true; fecharEditor(); render(); window.scrollTo(0,0); return; }
+    if(b.dataset.modo){ modo=b.dataset.modo; render(); return; }
+    if(a==='cancelarPin'){ pedindoPin=false; render(); return; }
+    if(a==='entrar'){
+      var tent=($('pin').value||'').trim(); $('pinMsg').textContent='Conferindo…'; b.disabled=true;
+      api('entrar',{pin:tent}).then(function(){
+        LS.set('salto:pin',tent); juiz=true; pedindoPin=false; LS.set('salto:juiz',1); carregouServidor=false; clearInterval(tPoll); render(); tick(); sincronizarJuiz();
+      }).catch(function(e){ b.disabled=false; if($('pinMsg')) $('pinMsg').textContent=(e&&e.servidor)?'Senha incorreta.':'Sem conexão. Tente de novo.'; });
+      return;
+    }
+    if(!juiz) return;
+    if(a==='sair'){ if(pendente&&!confirm('Há lançamentos ainda não enviados. Sair mesmo assim?')) return; juiz=false; verPublico=false; LS.del('salto:juiz'); LS.del('salto:pin'); fecharEditor(); iniciarPublico(); render(); return; }
+    if(a==='pub'){ verPublico=!verPublico; fecharEditor(); render(); return; }
+    if(a==='novaProva'){
+      var n={id:uid(),nome:'Prova '+(estado.provas.length+1),tipo:'Tempo ideal',ext:null,vel:null,comp:[]};
+      estado.provas.push(n); sel=n.id; fecharEditor(); mudou(); return;
+    }
+    if(!p) return;
+    if(a==='delProva'){
+      if(!confirm('Excluir a prova "'+(p.nome||'')+'" e todos os resultados dela?')) return;
+      estado.provas=estado.provas.filter(function(x){return x.id!==p.id;}); sel=estado.provas[0]?estado.provas[0].id:null; fecharEditor(); mudou(); return;
+    }
+    if(a==='addComp'){
+      var nome=$('nvNome').value.trim(), cav=$('nvCavalo').value.trim();
+      if(!nome){ $('nvMsg').textContent='Informe o nome.'; $('nvNome').focus(); return; }
+      p.comp.push({id:uid(),nome:nome,cavalo:cav,tempo:null,faltas:null,status:''}); mudou(); if($('nvNome')) $('nvNome').focus(); return;
+    }
+    if(b.dataset.comp&&!a){ lerRascunho(); var id=b.dataset.comp; if(aberto===id){ fecharEditor(); } else { fecharEditor(); aberto=id; } render(); if($('edTempo')) $('edTempo').focus(); return; }
+    var c=p.comp.filter(function(x){return x.id===aberto;})[0]; if(!c) return;
+    var i=p.comp.indexOf(c);
+    if(b.dataset.faltas!==undefined){ lerRascunho(); rascunho.faltas=b.dataset.faltas; render(); return; }
+    if(b.dataset.status){ lerRascunho(); rascunho.status=rascunho.status===b.dataset.status?'':b.dataset.status; render(); return; }
+    if(a==='crono'){
+      lerRascunho();
+      if(!crono.rodando){ crono.t0=Date.now(); crono.rodando=true; crono.timer=setInterval(pintarCrono,50); }
+      else { clearInterval(crono.timer); crono.rodando=false; rascunho.tempo=fmtT((Date.now()-crono.t0)/1000); }
+      render(); return;
+    }
+    if(a==='mais6'){ lerRascunho(); var tv=numBR(rascunho.tempo); if(tv!==null){ rascunho.tempo=fmtT(tv+6); render(); } return; }
+    if(a==='fechar'){ fecharEditor(); render(); return; }
+    if(a==='gravar'){
+      lerRascunho();
+      var tn=numBR(rascunho.tempo), fn=numBR(rascunho.faltas);
+      if(rascunho.tempo!==''&&tn===null){ alert('Tempo inválido. Use o formato 57,01.'); return; }
+      if(rascunho.faltas!==''&&fn===null){ alert('Pontos inválidos.'); return; }
+      if(tn!==null&&tn<0||fn!==null&&fn<0){ alert('Valores negativos não são aceitos.'); return; }
+      c.tempo=tn===null?null:r2(tn); c.faltas=fn; c.status=rascunho.status||''; fecharEditor(); mudou(); return;
+    }
+    if(a==='limpar'){ c.tempo=null; c.faltas=null; c.status=''; fecharEditor(); mudou(); return; }
+    if(a==='remover'){ if(!confirm('Remover '+c.nome+' desta prova?')) return; p.comp.splice(i,1); fecharEditor(); mudou(); return; }
+    if(a==='sobe'&&i>0){ p.comp.splice(i,1); p.comp.splice(i-1,0,c); rascunho=null; mudou(); return; }
+    if(a==='desce'&&i<p.comp.length-1){ p.comp.splice(i,1); p.comp.splice(i+1,0,c); rascunho=null; mudou(); return; }
+  });
+  document.addEventListener('change',function(ev){
+    var e=ev.target, p=prova(); if(!juiz||!p||!e.dataset||!e.dataset.cf) return;
+    var k=e.dataset.cf, v=e.value.trim();
+    if(k==='ext'||k==='vel'){ var n=numBR(v); if(v!==''&&(n===null||n<=0)){ alert('Valor inválido.'); render(); return; } p[k]=n; }
+    else p[k]=v;
+    lerRascunho(); mudou();
+  });
+  document.addEventListener('keydown',function(ev){
+    if(ev.key!=='Enter') return;
+    var id=ev.target.id;
+    if(id==='pin'){ ev.preventDefault(); document.querySelector('[data-a=entrar]').click(); }
+    if(id==='nvNome'){ ev.preventDefault(); $('nvCavalo').focus(); }
+    if(id==='nvCavalo'){ ev.preventDefault(); document.querySelector('[data-a=addComp]').click(); }
+    if(id==='edTempo'||id==='edFaltas'){ ev.preventDefault(); document.querySelector('[data-a=gravar]').click(); }
+  });
+  window.addEventListener('beforeunload',function(e){ if(juiz&&pendente){ e.preventDefault(); e.returnValue=''; } });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ if(juiz){ if(pendente) salvar(); } else lerPublico(); } });
+
+  var tPoll=null;
+  function iniciarPublico(){
+    clearInterval(tPoll); lerPublico();
+    tPoll=setInterval(lerPublico,10000+Math.floor(Math.random()*4000));
+  }
+  $('dlCav').innerHTML=CAD_CAV.map(function(n){return '<option value="'+esc(n)+'">';}).join('');
+  $('dlCavalo').innerHTML=CAD_CAVALO.map(function(n){return '<option value="'+esc(n)+'">';}).join('');
+  setInterval(tick,1000);
+  setInterval(function(){ if(juiz&&pendente&&!salvando) salvar(); },8000);
+  if(juiz){ var loc=LS.get('salto:estado'); if(loc){ estado=loc; escolher(); } render(); tick(); sincronizarJuiz(); }
+  else { var c=LS.get('salto:cache'); if(c){ estado=c; escolher(); render(); } iniciarPublico(); }
+})();
+</script>
+</body>
+</html>
