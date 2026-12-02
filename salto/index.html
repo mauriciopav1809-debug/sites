@@ -104,6 +104,19 @@ input.big{font-size:26px;font-weight:700;text-align:center;padding:10px}
 .pin{max-width:320px;margin:30px auto;padding:20px;text-align:center}
 .pin input{text-align:center;letter-spacing:.3em;font-size:22px;margin:12px 0}
 .msg{font-size:12px;color:var(--warn);min-height:16px}
+.cont{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cont .cx{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px;text-align:center}
+.cont .n{font-size:28px;font-weight:700;line-height:1.1;margin:4px 0 8px}
+.cont .btns .btn{font-size:20px;font-weight:700;padding:8px}
+.final{background:var(--gold);color:var(--goldink)}
+.final .lbl{color:var(--goldink)}
+.acoes{display:flex;justify-content:flex-end;margin:10px 0 0}
+@media print{
+  .chips,.tabs,#jbar,footer button,.sub,.acoes,.next:not(.final){display:none!important}
+  body{background:#fff;color:#000} .card{border-color:#bbb} .row{break-inside:avoid;padding:6px 10px}
+  .row.p1,.row.p2,.row.p3,.final{background:#fff!important;-webkit-print-color-adjust:exact}
+  h1{font-size:20px} header{padding:0 0 6px}
+}
 </style>
 </head>
 <body>
@@ -149,12 +162,12 @@ function apurar(p){
   var t=tempos(p), semCron=p.tipo==='Sem cronômetro';
   var rows=(p.comp||[]).map(function(c,i){
     var tempo=numBR(c.tempo), faltas=numBR(c.faltas), st=(c.status||'').toUpperCase();
-    var r={id:c.id,ord:i+1,nome:c.nome,cavalo:c.cavalo,tempo:tempo,faltas:faltas,status:'',penTempo:null,total:null,dif:null,cls:null,julgado:false,key:null};
+    var r={id:c.id,ord:i+1,nome:c.nome,cavalo:c.cavalo,tempo:tempo,faltas:faltas,der:c.der||0,des:c.des||0,motivo:c.motivo||'',status:'',penTempo:null,total:null,dif:null,cls:null,julgado:false,key:null};
     if(st){ r.status=st; r.julgado=true; return r; }
     if(tempo===null && (faltas===null || !semCron)) return r;
     var pen=0;
     if(tempo!==null && t.tc!==null){
-      if(tempo>t.tl){ r.status='ELIM'; r.julgado=true; return r; }
+      if(tempo>t.tl){ r.status='ELIM'; r.motivo='Tempo limite excedido'; r.julgado=true; return r; }
       if(tempo>t.tc) pen=Math.ceil(r2(tempo-t.tc)-1e-9);
       else if(t.li!==null && tempo<t.li) pen=Math.ceil(r2(t.li-tempo)-1e-9);
     }
@@ -183,6 +196,15 @@ function classificacao(rows){
   return j;
 }
 function aguardando(rows){ return rows.filter(function(r){return !r.julgado;}); }
+function pontosObst(der,des){ return 4*(der||0)+((des||0)>=1?4:0); }
+function detalhe(r){
+  var d=[];
+  if(r.der) d.push(r.der+(r.der>1?' derrubes':' derrube'));
+  if(r.des) d.push(r.des+(r.des>1?' desobediências':' desobediência'));
+  if(!r.der&&!r.des&&r.faltas) d.push(fmtN(r.faltas)+' em obstáculos');
+  if(r.penTempo) d.push(fmtN(r.penTempo)+(r.penTempo>1?' pts':' pt')+' de tempo');
+  return d.join(' · ');
+}
 function fmtT(n){ return n===null?'':n.toFixed(2).replace('.',','); }
 function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
 /*LOGIC-END*/
@@ -190,6 +212,7 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
 (function(){
   var ARQ='salto-veiga-2026-12';
   var CAD_CAV=['Ana Clara Dadalt','Ana Clara de Luca','Antônia Paiva','Antonio Gomes','Augusto Figueiredo','Benjamim Miranda','Betina Botrel','Elisa Evangelista','Gabriely Pereira','Giovanna Ferreira','Helena Ferrari','Helena Souza','Helena Teixeira','Ísis Vieira','Larissa Pereira','Luiza','Luiza Tavares','Maitê Teixeira','Maria Eduarda Queiroz','Maria Petiti','Marina Martins','Olivia Reis','Oneida Menegati','Rafael Teixeira'];
+  var MOTIVOS=['Queda','2ª desobediência','Erro de percurso','Outro motivo'];
   var CAD_CAVALO=['Aquira','Aurora','Eros','Lili','Quiara','Sheik','Tordilho'];
   var $=function(id){return document.getElementById(id);};
   function esc(s){return String(s===null||s===undefined?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -324,6 +347,7 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
       p.tipo==='Cronômetro'?'Vence quem tiver menos pontos; no empate, o menor tempo.':'Vence quem tiver menos pontos; empates dividem a colocação.';
     return h+'<p class="regra">'+regra+'</p></section>';
   }
+  function hora(ts){ var d=new Date(ts); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
   function linha(p,r,opt){
     var k=p.id+'#'+r.id, novo=r.julgado&&!vistos[k]&&!primeira&&!juiz;
     if(r.julgado) vistos[k]=1;
@@ -334,33 +358,42 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
       pos='<div class="pos">'+r.cls+'º</div>';
       var det=[]; if(r.tempo!==null) det.push(fmtT(r.tempo)+' s');
       if(r.dif!==null) det.push('dif. '+fmtT(r.dif));
-      var l2=r.penTempo?'<span>'+esc(fmtN(r.faltas||0)+' obst. + '+fmtN(r.penTempo)+' tempo')+'</span>':'';
+      var dt=detalhe(r), l2=dt?'<span>'+esc(dt)+'</span>':'';
       res='<div class="res"><b>'+fmtN(r.total)+' <small>pts</small></b><span>'+esc(det.join(' · '))+'</span>'+l2+'</div>';
-    } else { c+=' out'; pos='<div class="pos txt">'+esc(r.status)+'</div>'; res='<div class="res"><span>'+esc(STATUS_NOME[r.status]||r.status)+'</span></div>'; }
+    } else { c+=' out'; pos='<div class="pos txt">'+esc(r.status)+'</div>'; res='<div class="res"><span>'+esc(STATUS_NOME[r.status]||r.status)+'</span>'+(r.motivo?'<span>'+esc(r.motivo)+'</span>':'')+'</div>'; }
     if(novo)c+=' novo';
     return '<div class="'+c+'"'+(opt&&opt.tap?' data-comp="'+esc(r.id)+'"':'')+'>'+pos+'<div><div class="nome">'+esc(r.nome)+'</div><div class="cav">'+(opt&&opt.tap&&r.julgado?'entrada '+r.ord+' · ':'')+esc(r.cavalo)+'</div></div>'+res+'</div>';
   }
   function telaPublica(){
     var p=prova(); if(!p) return '<div class="card empty">'+esc(erro||'Nenhuma prova lançada ainda.')+'</div>';
     var ap=apurar(p), rows=ap.rows, cl=classificacao(rows), ag=aguardando(rows), h=cabecalhoProva(p,ap);
-    if(ag.length) h+='<div class="card next"><span class="lbl">'+(cl.length?'Em seguida':'Primeiro a entrar')+'</span><span class="who">'+esc(ag[0].nome)+'<small>'+esc(ag[0].cavalo)+'</small></span></div>';
-    else if(cl.length) h+='<div class="card next"><span class="lbl">Prova encerrada</span><span class="who">'+cl.length+' conjunto'+(cl.length>1?'s':'')+' julgado'+(cl.length>1?'s':'')+'</span></div>';
+    if(p.final) h+='<div class="card next final"><span class="lbl">Resultado final</span><span class="who">'+cl.length+' conjunto'+(cl.length>1?'s':'')+'<small>publicado às '+esc(hora(p.final))+'</small></span></div>';
+    else if(ag.length) h+='<div class="card next"><span class="lbl">'+(cl.length?'Em seguida':'Primeiro a entrar')+'</span><span class="who">'+esc(ag[0].nome)+'<small>'+esc(ag[0].cavalo)+' · '+cl.length+'/'+rows.length+' finalizados</small></span></div>';
+    else if(cl.length) h+='<div class="card next"><span class="lbl">Todos julgados</span><span class="who">'+cl.length+'/'+rows.length+' finalizados<small>aguardando resultado final</small></span></div>';
     h+='<div class="tabs" role="group"><button data-modo="class" aria-pressed="'+(modo==='class')+'">Classificação</button><button data-modo="ordem" aria-pressed="'+(modo==='ordem')+'">Ordem de entrada</button></div>';
     if(!rows.length) h+='<div class="card empty">Ainda não há conjuntos lançados nesta prova.</div>';
     else if(modo==='class'){
       h+=cl.length?'<div class="card list">'+cl.map(function(r){return linha(p,r);}).join('')+'</div>':'<div class="card empty">Aguardando o primeiro resultado.</div>';
       if(ag.length) h+='<div class="sec">Ainda vão entrar ('+ag.length+')</div><div class="card list">'+ag.map(function(r){return linha(p,r);}).join('')+'</div>';
     } else h+='<div class="card list">'+rows.map(function(r){return linha(p,r);}).join('')+'</div>';
+    if(cl.length) h+='<div class="acoes"><button class="btn sm" data-a="pdf">Salvar em PDF / imprimir</button></div>';
     return h;
   }
   function editor(p,r,c){
-    var d=rascunho||{tempo:c.tempo===null||c.tempo===undefined?'':String(c.tempo).replace('.',','),faltas:c.faltas===null||c.faltas===undefined?'':String(c.faltas),status:c.status||''};
+    var d=rascunho||{tempo:c.tempo===null||c.tempo===undefined?'':String(c.tempo).replace('.',','),der:c.der||0,des:c.des||0,
+      manual:(c.faltas!==null&&c.faltas!==undefined&&c.faltas!==pontosObst(c.der,c.des))||(c.faltas===0&&!c.der&&!c.des&&(c.tempo===null||c.tempo===undefined))?String(c.faltas):'',status:c.status||'',motivo:c.motivo||''};
     rascunho=d;
+    var auto=pontosObst(d.der,d.des), elim2=d.des>=2;
     var h='<div class="editor" data-ed="'+esc(c.id)+'">';
     h+='<div class="blk"><label for="edTempo">Tempo do percurso (s)</label><input class="big" id="edTempo" inputmode="decimal" autocomplete="off" placeholder="0,00" value="'+esc(d.tempo)+'">';
-    h+='<div class="crono"><button class="btn sm" data-a="crono">'+(crono.rodando?'Parar':'Cronômetro')+'</button><span class="disp" id="cronoDisp">'+(crono.rodando?'':'')+'</span><button class="btn sm" data-a="mais6">+6 s</button></div></div>';
-    h+='<div class="blk"><label for="edFaltas">Pontos em obstáculos</label><div class="btns">'+[0,4,8,12].map(function(v){return '<button class="btn'+(String(d.faltas)===String(v)?' on':'')+'" data-faltas="'+v+'">'+v+'</button>';}).join('')+'<input id="edFaltas" inputmode="numeric" autocomplete="off" style="flex:1 1 70px;text-align:center" placeholder="outro" value="'+esc(d.faltas)+'"></div></div>';
-    h+='<div class="blk"><label>Situação</label><div class="btns">'+STATUS.map(function(s){return '<button class="btn sm'+(d.status===s?' on':'')+'" data-status="'+s+'">'+s+'</button>';}).join('')+'</div></div>';
+    h+='<div class="crono"><button class="btn sm'+(crono.rodando?' on':'')+'" data-a="crono">'+(crono.rodando?'Parar (chegada)':'Iniciar cronômetro')+'</button><span class="disp" id="cronoDisp"></span><button class="btn sm" data-a="mais6">+6 s</button></div></div>';
+    h+='<div class="blk cont"><div class="cx"><label>Derrubes</label><div class="n">'+d.der+'</div><div class="btns"><button class="btn" data-inc="der" data-d="-1" aria-label="menos um derrube">−</button><button class="btn" data-inc="der" data-d="1" aria-label="mais um derrube">+</button></div></div>';
+    h+='<div class="cx"><label>Desobediências</label><div class="n">'+d.des+'</div><div class="btns"><button class="btn" data-inc="des" data-d="-1" aria-label="menos uma desobediência">−</button><button class="btn" data-inc="des" data-d="1" aria-label="mais uma desobediência">+</button></div></div></div>';
+    h+='<div class="blk"><label for="edFaltas">Pontos em obstáculos'+(d.manual===''?' (automático: '+auto+')':'')+'</label><div class="btns"><input id="edFaltas" inputmode="numeric" autocomplete="off" style="flex:1 1 120px;text-align:center" placeholder="'+auto+'" value="'+esc(d.manual)+'"><button class="btn sm'+(d.manual==='0'?' on':'')+'" data-a="zero">Percurso limpo (0)</button></div>';
+    h+='<div class="calc">'+(elim2?'2ª desobediência: será gravado como ELIM.':'Derrube 4 pts · 1ª desobediência 4 pts · 2ª elimina. Digite um valor só se precisar corrigir a conta.')+'</div></div>';
+    h+='<div class="blk"><label>Situação</label><div class="btns">'+STATUS.map(function(x){return '<button class="btn sm'+(d.status===x?' on':'')+'" data-status="'+x+'">'+x+'</button>';}).join('')+'</div>';
+    if(d.status==='ELIM') h+='<div class="btns" style="margin-top:8px">'+MOTIVOS.map(function(m){return '<button class="btn sm'+(d.motivo===m?' on':'')+'" data-motivo="'+esc(m)+'">'+esc(m)+'</button>';}).join('')+'</div>';
+    h+='</div>';
     h+='<div class="btns"><button class="btn pri" data-a="gravar">Gravar resultado</button><button class="btn" data-a="fechar">Cancelar</button></div>';
     h+='<div class="btns" style="margin-top:8px"><button class="btn sm" data-a="limpar">Limpar resultado</button><button class="btn sm" data-a="sobe">Subir na ordem</button><button class="btn sm" data-a="desce">Descer</button><button class="btn sm warn" data-a="remover">Remover</button></div>';
     return h+'</div>';
@@ -384,7 +417,8 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
       }).join('')+'</div>';
     }
     h+='<section class="card form" style="margin-top:12px"><div class="grid2"><div><label for="nvNome">Cavaleiro / amazona</label><input id="nvNome" list="dlCav" autocomplete="off"></div><div><label for="nvCavalo">Cavalo</label><input id="nvCavalo" list="dlCavalo" autocomplete="off"></div></div><div class="btns" style="margin-top:10px"><button class="btn pri" data-a="addComp">Adicionar à ordem de entrada</button></div><p class="msg" id="nvMsg"></p></section>';
-    h+='<div class="btns" style="margin-top:6px"><button class="btn sm warn" data-a="delProva">Excluir esta prova</button></div>';
+    h+='<div class="btns" style="margin-top:6px"><button class="btn'+(p.final?'':' pri')+'" data-a="final">'+(p.final?'Reabrir prova (resultado publicado às '+hora(p.final)+')':'Publicar resultado final')+'</button></div>';
+    h+='<div class="btns" style="margin-top:8px"><button class="btn sm warn" data-a="delProva">Excluir esta prova</button></div>';
     return h;
   }
   function telaPin(){
@@ -417,7 +451,7 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
   function lerRascunho(){
     if(!rascunho) return;
     if($('edTempo')) rascunho.tempo=$('edTempo').value.trim();
-    if($('edFaltas')) rascunho.faltas=$('edFaltas').value.trim();
+    if($('edFaltas')) rascunho.manual=$('edFaltas').value.trim();
   }
   function fecharEditor(){ aberto=null; rascunho=null; clearInterval(crono.timer); crono.rodando=false; }
 
@@ -428,6 +462,7 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
     if(b.id==='btnJuiz'){ pedindoPin=true; render(); if($('pin')) $('pin').focus(); return; }
     if(b.dataset.prova){ sel=b.dataset.prova; selManual=true; fecharEditor(); render(); window.scrollTo(0,0); return; }
     if(b.dataset.modo){ modo=b.dataset.modo; render(); return; }
+    if(a==='pdf'){ window.print(); return; }
     if(a==='cancelarPin'){ pedindoPin=false; render(); return; }
     if(a==='entrar'){
       var tent=($('pin').value||'').trim(); $('pinMsg').textContent='Conferindo…'; b.disabled=true;
@@ -444,6 +479,10 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
       estado.provas.push(n); sel=n.id; fecharEditor(); mudou(); return;
     }
     if(!p) return;
+    if(a==='final'){
+      if(!p.final&&aguardando(apurar(p).rows).length&&!confirm('Ainda há conjuntos sem resultado. Publicar mesmo assim?')) return;
+      p.final=p.final?null:Date.now(); fecharEditor(); mudou(); return;
+    }
     if(a==='delProva'){
       if(!confirm('Excluir a prova "'+(p.nome||'')+'" e todos os resultados dela?')) return;
       estado.provas=estado.provas.filter(function(x){return x.id!==p.id;}); sel=estado.provas[0]?estado.provas[0].id:null; fecharEditor(); mudou(); return;
@@ -451,13 +490,15 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
     if(a==='addComp'){
       var nome=$('nvNome').value.trim(), cav=$('nvCavalo').value.trim();
       if(!nome){ $('nvMsg').textContent='Informe o nome.'; $('nvNome').focus(); return; }
-      p.comp.push({id:uid(),nome:nome,cavalo:cav,tempo:null,faltas:null,status:''}); mudou(); if($('nvNome')) $('nvNome').focus(); return;
+      p.comp.push({id:uid(),nome:nome,cavalo:cav,tempo:null,faltas:null,der:0,des:0,status:'',motivo:''}); mudou(); if($('nvNome')) $('nvNome').focus(); return;
     }
     if(b.dataset.comp&&!a){ lerRascunho(); var id=b.dataset.comp; if(aberto===id){ fecharEditor(); } else { fecharEditor(); aberto=id; } render(); if($('edTempo')) $('edTempo').focus(); return; }
     var c=p.comp.filter(function(x){return x.id===aberto;})[0]; if(!c) return;
     var i=p.comp.indexOf(c);
-    if(b.dataset.faltas!==undefined){ lerRascunho(); rascunho.faltas=b.dataset.faltas; render(); return; }
-    if(b.dataset.status){ lerRascunho(); rascunho.status=rascunho.status===b.dataset.status?'':b.dataset.status; render(); return; }
+    if(b.dataset.inc){ lerRascunho(); rascunho[b.dataset.inc]=Math.max(0,(rascunho[b.dataset.inc]||0)+Number(b.dataset.d)); rascunho.manual=''; render(); return; }
+    if(a==='zero'){ lerRascunho(); rascunho.manual=rascunho.manual==='0'?'':'0'; rascunho.der=0; rascunho.des=0; render(); return; }
+    if(b.dataset.motivo){ lerRascunho(); rascunho.motivo=rascunho.motivo===b.dataset.motivo?'':b.dataset.motivo; render(); return; }
+    if(b.dataset.status){ lerRascunho(); rascunho.status=rascunho.status===b.dataset.status?'':b.dataset.status; if(rascunho.status!=='ELIM') rascunho.motivo=''; render(); return; }
     if(a==='crono'){
       lerRascunho();
       if(!crono.rodando){ crono.t0=Date.now(); crono.rodando=true; crono.timer=setInterval(pintarCrono,50); }
@@ -468,13 +509,17 @@ function fmtN(n){ return n===null?'':String(r2(n)).replace('.',','); }
     if(a==='fechar'){ fecharEditor(); render(); return; }
     if(a==='gravar'){
       lerRascunho();
-      var tn=numBR(rascunho.tempo), fn=numBR(rascunho.faltas);
+      var tn=numBR(rascunho.tempo), mn=numBR(rascunho.manual), st=rascunho.status||'', mot=rascunho.motivo||'';
       if(rascunho.tempo!==''&&tn===null){ alert('Tempo inválido. Use o formato 57,01.'); return; }
-      if(rascunho.faltas!==''&&fn===null){ alert('Pontos inválidos.'); return; }
-      if(tn!==null&&tn<0||fn!==null&&fn<0){ alert('Valores negativos não são aceitos.'); return; }
-      c.tempo=tn===null?null:r2(tn); c.faltas=fn; c.status=rascunho.status||''; fecharEditor(); mudou(); return;
+      if(rascunho.manual!==''&&mn===null){ alert('Pontos inválidos.'); return; }
+      if(tn!==null&&tn<0||mn!==null&&mn<0){ alert('Valores negativos não são aceitos.'); return; }
+      if(crono.rodando){ alert('Pare o cronômetro antes de gravar.'); return; }
+      if(rascunho.des>=2&&!st){ st='ELIM'; mot='2ª desobediência'; }
+      var fn=mn!==null?mn:((rascunho.der||rascunho.des)?pontosObst(rascunho.der,rascunho.des):(tn!==null?0:null));
+      c.tempo=tn===null?null:r2(tn); c.faltas=fn; c.der=rascunho.der||0; c.des=rascunho.des||0; c.status=st; c.motivo=st==='ELIM'?mot:'';
+      fecharEditor(); mudou(); return;
     }
-    if(a==='limpar'){ c.tempo=null; c.faltas=null; c.status=''; fecharEditor(); mudou(); return; }
+    if(a==='limpar'){ c.tempo=null; c.faltas=null; c.der=0; c.des=0; c.motivo=''; c.status=''; fecharEditor(); mudou(); return; }
     if(a==='remover'){ if(!confirm('Remover '+c.nome+' desta prova?')) return; p.comp.splice(i,1); fecharEditor(); mudou(); return; }
     if(a==='sobe'&&i>0){ p.comp.splice(i,1); p.comp.splice(i-1,0,c); rascunho=null; mudou(); return; }
     if(a==='desce'&&i<p.comp.length-1){ p.comp.splice(i,1); p.comp.splice(i+1,0,c); rascunho=null; mudou(); return; }
