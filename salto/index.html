@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2F4F3E">
+<meta name="theme-color" content="#22382C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Salto ao vivo">
 <meta name="robots" content="noindex">
@@ -14,19 +14,20 @@
 <style>
 :root{
   --bg:#F6F3EA; --card:#FFFFFF; --ink:#26302B; --muted:#77796F; --line:#E2DFD3;
-  --green:#2F4F3E; --sage:#DCE8DD; --gold:#F6E3A1; --goldink:#6B5310; --pod:#EDF3E8; --warn:#B4532A; --field:#FFFDF3;
+  --green:#22382C; --wine:#6B3344; --sage:#DDE7DF; --gold:#F6E3A1; --goldink:#6B5310; --pod:#EDF3E8; --warn:#B4532A; --field:#FFFDF3;
   --serif:'Lora',Georgia,serif; --mono:'Roboto Mono',ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#141815; --card:#1D231F; --ink:#ECEEE8; --muted:#9BA197; --line:#2C342E;
-    --green:#9CCDB0; --sage:#26342B; --gold:#5A4A14; --goldink:#F6E3A1; --pod:#202B23; --warn:#F0A07E; --field:#161B17;}
+    --green:#9CCDB0; --wine:#E3AEBB; --sage:#26342B; --gold:#5A4A14; --goldink:#F6E3A1; --pod:#202B23; --warn:#F0A07E; --field:#161B17;}
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);-webkit-text-size-adjust:100%}
 body{padding:0 0 calc(28px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px}
-header{padding:22px 0 10px}
-h1{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.15;margin:0;color:var(--green)}
+header{padding:20px 0 10px;display:flex;align-items:center;gap:14px}
+.logo{width:64px;height:64px;border-radius:50%;background:#fff;border:1px solid var(--line);object-fit:cover;flex:none}
+h1{font-family:var(--serif);font-weight:700;font-size:25px;line-height:1.15;margin:0;color:var(--wine)}
 .sub{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;background:#3FA66B;flex:none}
 .dot.off{background:var(--warn)}
@@ -37,7 +38,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.15;marg
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:500 13px var(--mono);cursor:pointer;white-space:nowrap}
 .chip small{color:var(--muted);font-weight:400;margin-left:6px}
-.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--bg)}
 .chip[aria-pressed=true] small{color:inherit;opacity:.8}
 .chip.add{border-style:dashed;color:var(--green)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px}
@@ -64,7 +65,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1.15;marg
 .row.novo{animation:flash 2.4s ease-out}
 .row.tap{cursor:pointer}
 @keyframes flash{0%{box-shadow:inset 4px 0 0 #3FA66B}100%{box-shadow:inset 4px 0 0 transparent}}
-.pos{font-weight:700;font-size:18px;text-align:center}
+.pos{font-weight:700;font-size:18px;text-align:center;color:var(--wine)}
 .row.p1 .pos{color:var(--goldink)}
 .pos.txt{font-size:11px;font-weight:700;letter-spacing:.04em}
 .nome{font-family:var(--serif);font-weight:600;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
@@ -115,15 +116,18 @@ input.big{font-size:26px;font-weight:700;text-align:center;padding:10px}
   .chips,.tabs,#jbar,footer button,.sub,.acoes,.next:not(.final){display:none!important}
   body{background:#fff;color:#000} .card{border-color:#bbb} .row{break-inside:avoid;padding:6px 10px}
   .row.p1,.row.p2,.row.p3,.final{background:#fff!important;-webkit-print-color-adjust:exact}
-  h1{font-size:20px} header{padding:0 0 6px}
+  h1{font-size:20px} header{padding:0 0 6px} .logo{width:44px;height:44px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1 id="titulo">Resultados ao vivo</h1>
-    <div class="sub"><i class="dot" id="dot"></i><span id="status">Carregando…</span></div>
+    <img class="logo" src="logo.png" alt="Logo da Hípica da Veiga" width="64" height="64">
+    <div>
+      <h1 id="titulo">Hípica da Veiga</h1>
+      <div class="sub"><i class="dot" id="dot"></i><span id="status">Carregando…</span></div>
+    </div>
   </header>
   <nav class="chips" id="chips" aria-label="Provas"></nav>
   <main id="main"><div class="card empty">Carregando resultados…</div></main>
