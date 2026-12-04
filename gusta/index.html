@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carregando…</title>
+<meta name="description" content="">
+<meta name="theme-color" content="#111">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cor:#b0476b; --cor-escura:#7d2747; --cor-clara:#f8e9ee; --fundo:#fffaf7; --texto:#1f1a1c; --suave:#6f6468;
+  --borda:#eadfe2; --branco:#fff; --zap:#1fa855; --raio:18px;
+  --sombra:0 10px 30px -12px rgba(40,10,20,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{width:min(1120px,92vw);margin-inline:auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.12;letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,3.6vw,2.5rem);margin-bottom:.4rem}
+.kicker{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.sub{color:var(--suave);max-width:60ch}
+section{padding:clamp(56px,8vw,96px) 0}
+.btn{display:inline-flex;align-items:center;gap:.55rem;border:0;border-radius:999px;padding:.95rem 1.5rem;font:600 1rem Inter,sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-zap{background:var(--zap);color:#fff;box-shadow:0 10px 24px -10px rgba(31,168,85,.7)}
+.btn-zap:hover{background:#17924a}
+.btn-claro{background:var(--branco);color:var(--texto);border:1px solid var(--borda)}
+.ic{width:20px;height:20px;flex:none}
+
+/* faixa de demonstração */
+.demo-faixa{background:#1f1a1c;color:#f3eaec;font-size:.82rem;text-align:center;padding:.5rem 1rem}
+.demo-faixa b{color:#fff}
+
+/* topo */
+header{position:sticky;top:0;z-index:30;background:rgba(255,250,247,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--borda)}
+.topo{display:flex;align-items:center;justify-content:space-between;height:66px;gap:1rem}
+.marca{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.monograma{width:40px;height:40px;border-radius:12px;background:var(--cor);color:#fff;display:grid;place-items:center;font:700 1.15rem Fraunces,serif}
+.marca strong{font:700 1.08rem Fraunces,serif;display:block;line-height:1.1}
+.marca small{color:var(--suave);font-size:.75rem}
+nav{display:flex;gap:1.4rem;font-size:.93rem;font-weight:500}
+nav a{text-decoration:none;color:var(--suave)}
+nav a:hover{color:var(--texto)}
+.topo .btn{padding:.6rem 1.1rem;font-size:.9rem}
+@media(max-width:820px){nav{display:none}}
+@media(max-width:520px){.marca small{display:none}.topo .btn span{display:none}.topo .btn{padding:.65rem}.marca strong{font-size:1rem}}
+
+/* hero */
+.hero{padding:clamp(40px,7vw,84px) 0 clamp(48px,7vw,90px);position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(2.3rem,5.6vw,4rem);margin:.7rem 0 1rem}
+.hero h1 em{font-style:italic;color:var(--cor)}
+.hero p.sub{font-size:1.08rem;margin-bottom:1.6rem}
+.hero-acoes{display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:1.6rem}
+.selos{display:flex;flex-wrap:wrap;gap:.6rem}
+.selo{display:inline-flex;align-items:center;gap:.45rem;background:var(--branco);border:1px solid var(--borda);border-radius:999px;padding:.42rem .85rem;font-size:.85rem;font-weight:500}
+.ponto{width:9px;height:9px;border-radius:50%;background:#bbb}
+.ponto.aberto{background:#22a45d;box-shadow:0 0 0 4px rgba(34,164,93,.18)}
+.ponto.fechado{background:#d24b4b}
+.cartao-hero{background:var(--branco);border:1px solid var(--borda);border-radius:28px;padding:1.6rem;box-shadow:var(--sombra);position:relative}
+.hero{background:radial-gradient(600px 380px at 85% 30%,var(--cor-clara),transparent 70%)}
+.cartao-hero h3{font-size:1.25rem;margin-bottom:1rem}
+.mini-lista{list-style:none;display:grid;gap:.7rem}
+.mini-lista li{display:flex;justify-content:space-between;gap:1rem;padding-bottom:.7rem;border-bottom:1px dashed var(--borda);font-size:.95rem}
+.mini-lista li:last-child{border:0;padding:0}
+.mini-lista span:last-child{font-weight:600;white-space:nowrap}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr}}
+
+/* serviços */
+.cab{display:flex;justify-content:space-between;align-items:end;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
+.filtros{display:flex;gap:.5rem;flex-wrap:wrap}
+.filtro{border:1px solid var(--borda);background:var(--branco);border-radius:999px;padding:.45rem .95rem;font:500 .88rem Inter;cursor:pointer;color:var(--suave)}
+.filtro.ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.servico{background:var(--branco);border:1px solid var(--borda);border-radius:var(--raio);padding:1.25rem;display:flex;flex-direction:column;gap:.5rem;transition:box-shadow .2s,transform .2s}
+.servico:hover{box-shadow:var(--sombra);transform:translateY(-3px)}
+.servico h3{font-size:1.15rem}
+.servico p{color:var(--suave);font-size:.92rem;flex:1}
+.servico .rodape{display:flex;justify-content:space-between;align-items:center;margin-top:.4rem}
+.preco{font-weight:700;font-size:1.05rem}
+.preco small{font-weight:500;color:var(--suave);font-size:.75rem;display:block}
+.dur{font-size:.8rem;color:var(--suave)}
+.servico button{border:0;background:var(--cor-clara);color:var(--cor-escura);border-radius:999px;padding:.5rem .9rem;font:600 .85rem Inter;cursor:pointer}
+.servico button:hover{background:var(--cor);color:#fff}
+
+/* agendamento */
+#agendar{background:var(--texto);color:#f6eff1}
+#agendar .sub{color:#c9bcc0}
+#agendar .kicker{color:var(--cor)}
+.ag-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(24px,5vw,60px);align-items:start}
+.passos{list-style:none;counter-reset:p;display:grid;gap:1rem;margin-top:1.6rem}
+.passos li{counter-increment:p;display:flex;gap:.9rem;align-items:flex-start;color:#ddd1d4}
+.passos li::before{content:counter(p);width:30px;height:30px;border-radius:50%;background:var(--cor);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+form.ag{background:#2a2326;border:1px solid #3a3135;border-radius:24px;padding:clamp(1.2rem,3vw,2rem);display:grid;gap:1rem}
+.campo{display:grid;gap:.35rem}
+.campo label{font-size:.85rem;font-weight:600;color:#e9dfe2}
+.campo input,.campo select,.campo textarea{width:100%;border:1px solid #4a3f43;background:#1f1a1c;color:#fff;border-radius:12px;padding:.8rem .9rem;font:1rem Inter}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:2px solid var(--cor);border-color:transparent}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.horarios{display:flex;flex-wrap:wrap;gap:.45rem}
+.horarios button{border:1px solid #4a3f43;background:#1f1a1c;color:#eee;border-radius:10px;padding:.5rem .75rem;font:500 .9rem Inter;cursor:pointer}
+.horarios button.sel{background:var(--cor);border-color:var(--cor);color:#fff}
+.horarios .vazio{color:#b8aaae;font-size:.9rem}
+.erro{color:#ff9e9e;font-size:.88rem;min-height:1.2em}
+.resumo{background:#1f1a1c;border:1px dashed #4a3f43;border-radius:12px;padding:.8rem .9rem;font-size:.88rem;color:#d6cacd;white-space:pre-line}
+@media(max-width:860px){.ag-grid{grid-template-columns:1fr}.duas{grid-template-columns:1fr}}
+
+/* sobre / galeria */
+.sobre-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,60px);align-items:center}
+.galeria{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:130px;gap:.6rem}
+.foto{border-radius:14px;background:linear-gradient(135deg,var(--cor-clara),#fff);border:1px solid var(--borda);display:grid;place-items:center;color:var(--suave);font-size:.75rem;text-align:center;padding:.5rem;overflow:hidden}
+.foto:nth-child(1){grid-row:span 2;background:linear-gradient(160deg,var(--cor),var(--cor-escura));color:#fff}
+.foto:nth-child(5){grid-column:span 2}
+.diferenciais{list-style:none;display:grid;gap:.8rem;margin-top:1.4rem}
+.diferenciais li{display:flex;gap:.7rem;align-items:flex-start}
+.diferenciais li::before{content:"✓";color:var(--cor);font-weight:700}
+@media(max-width:860px){.sobre-grid{grid-template-columns:1fr}}
+
+/* contato */
+.contato-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:1.4rem}
+.caixa{background:var(--branco);border:1px solid var(--borda);border-radius:var(--raio);padding:1.4rem}
+.tabela-h{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:.6rem}
+.tabela-h td{padding:.45rem 0;border-bottom:1px solid var(--borda)}
+.tabela-h td:last-child{text-align:right;font-weight:500}
+.tabela-h tr.hoje td{color:var(--cor);font-weight:700}
+.mapa{border:0;width:100%;height:100%;min-height:320px;border-radius:var(--raio)}
+.linha-ct{display:flex;gap:.6rem;align-items:center;margin-top:.8rem;font-size:.95rem}
+@media(max-width:860px){.contato-grid{grid-template-columns:1fr}}
+
+/* faq */
+details{background:var(--branco);border:1px solid var(--borda);border-radius:14px;padding:1rem 1.2rem;margin-bottom:.6rem}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::after{content:"+";color:var(--cor);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--suave);margin-top:.6rem}
+
+footer{border-top:1px solid var(--borda);padding:2rem 0 6rem;color:var(--suave);font-size:.85rem}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+.flutuante{position:fixed;right:18px;bottom:18px;z-index:40;width:60px;height:60px;border-radius:50%;background:var(--zap);display:grid;place-items:center;box-shadow:0 12px 28px -8px rgba(0,0,0,.45);transition:transform .2s}
+.flutuante:hover{transform:scale(1.07)}
+.flutuante svg{width:32px;height:32px}
+.revela{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.revela.vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.revela{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+<script id="config" type="application/json">{"nome": "Gusta Barbearia", "titulo_pagina": "Gusta Barbearia · Barbearia em São Bernardo do Campo", "descricao": "Barbearia na Rua Modesto Salera, 43, São Bernardo do Campo. Corte, barba, progressiva, luzes e platinado. Agende pelo WhatsApp.", "monograma": "G", "segmento": "Barbearia · São Bernardo", "schema_tipo": "BarberShop", "demo": "<b>Demonstração<\/b> feita para a Gusta Barbearia · proposta, não é o site oficial · na versão final o WhatsApp vai direto para o número da barbearia", "credito": "Site demonstrativo · preços conforme a página pública da barbearia em 04/12/2026", "whatsapp": "5511900000000", "telefone": "(11) 90000-0000", "instagram": "gusta_barbearia_", "endereco": "Rua Modesto Salera, 43 - São Bernardo do Campo, SP, 09850-730", "bairro": "R. Modesto Salera, 43 · São Bernardo", "cidade": "São Bernardo do Campo", "nota": "5,0 · 314 avaliações", "cores": {"cor": "#2b59c3", "cor-escura": "#173a8a", "cor-clara": "#e1e9fb", "fundo": "#f6f7fa", "texto": "#10131a", "suave": "#5a6070", "borda": "#e0e4ec"}, "hero": {"kicker": "Barbearia · São Bernardo do Campo", "titulo": "Corte e barba por <em>R$ 75<\/em>, com 314 avaliações nota 5.", "sub": "Aberto até as 22h em vários dias. Escolha o serviço e o horário e confirme pelo WhatsApp, sem baixar aplicativo.", "cta": "Agendar pelo WhatsApp", "cta2": {"texto": "Ver serviços e preços", "url": "#servicos"}}, "destaques_titulo": "Os mais pedidos", "servicos_titulo": "Serviços e preços", "servicos_sub": "Preços de referência. Química varia conforme o tamanho do cabelo.", "servicos": [{"categoria": "Cabelo e barba", "nome": "Corte + barba", "preco": 75, "duracao": "1 h", "desc": "Corte e barba no mesmo atendimento.", "destaque": true}, {"categoria": "Cabelo e barba", "nome": "Corte", "preco": 40, "duracao": "40 min", "desc": "Corte masculino com acabamento. De 15 a 31/12: R$ 50.", "destaque": true}, {"categoria": "Cabelo e barba", "nome": "Barba", "preco": 35, "duracao": "20 min", "desc": "Barba aparada e alinhada.", "destaque": true}, {"categoria": "Cabelo e barba", "nome": "Pezinho", "preco": 15, "duracao": "5 min", "desc": "Acabamento entre um corte e outro."}, {"categoria": "Cabelo e barba", "nome": "Pigmentação", "preco": 30, "duracao": "20 min", "desc": "Preenche falhas."}, {"categoria": "Cabelo e barba", "nome": "Penteado", "preco": 30, "duracao": "20 min", "desc": "Para sair pronto."}, {"categoria": "Química", "nome": "Platinado com corte", "preco": 130, "duracao": "30 min", "desc": "Descoloração completa.", "destaque": true, "a_partir": true}, {"categoria": "Química", "nome": "Progressiva", "preco": 70, "duracao": "40 min", "desc": "Reduz o volume e alinha os fios.", "destaque": true}, {"categoria": "Química", "nome": "Luzes", "preco": 65, "duracao": "20 min", "desc": "Mechas e reflexos."}, {"categoria": "Química", "nome": "Alisamento", "preco": 30, "duracao": "20 min", "desc": "Diminui o volume."}, {"categoria": "Cuidados", "nome": "Limpeza facial", "preco": 30, "duracao": "20 min", "desc": "Limpeza de pele."}, {"categoria": "Cuidados", "nome": "Máscara negra", "preco": 20, "duracao": "10 min", "desc": "Remove cravos e oleosidade."}, {"categoria": "Cuidados", "nome": "Hidratação", "preco": 30, "duracao": "20 min", "desc": "Maciez e brilho."}], "agenda": {"kicker": "Agendamento", "titulo": "Agende em 30 segundos", "sub": "Sem cadastro e sem aplicativo. Você escolhe, o WhatsApp abre com a mensagem pronta e a barbearia confirma.", "passos": ["Escolha o serviço", "Escolha o dia e o horário", "Toque em enviar: o WhatsApp abre com tudo preenchido"], "rotulo_servico": "Serviço", "botao": "Enviar pelo WhatsApp", "botao_servico": "Agendar", "placeholder_obs": "Ex.: prefiro com o Gustavo", "saudacao": "Olá, Gusta Barbearia! Quero agendar pelo site:", "intervalo_min": 30, "ultimo_antes_min": 40, "dias_a_frente": 30}, "horarios": {"0": ["09:00", "14:00"], "1": ["09:00", "21:30"], "2": ["09:00", "21:30"], "3": ["09:00", "21:30"], "4": ["09:00", "21:30"], "5": ["09:00", "21:30"], "6": ["09:00", "22:00"]}, "sobre": {"titulo": "Uma das barbearias mais bem avaliadas de São Bernardo", "texto": "Gustavo, Luiz e Thiago atendem na Rua Modesto Salera, 43. São 314 avaliações, 313 delas com 5 estrelas.", "diferenciais": ["Aberto até as 22h", "Programa de fidelidade", "Aceita cartão de crédito", "Acessível para pessoas com deficiência", "Wi-Fi"], "fotos": [{"legenda": "Foto principal da barbearia (do Instagram)"}, {"legenda": "Corte"}, {"legenda": "Barba"}, {"legenda": "Ambiente"}, {"legenda": "Equipe"}, {"legenda": "Platinado"}]}, "faq": [{"p": "O preço do corte vai mudar?", "r": "De 15 a 31 de dezembro o corte passa a R$ 50."}, {"p": "Preciso pagar algo para agendar?", "r": "Para garantir o horário, pedimos 50% do valor na confirmação. Se o cliente não comparece, o valor fica com o barbeiro."}, {"p": "Tem programa de fidelidade?", "r": "Sim. Pergunte no próximo atendimento como funciona."}, {"p": "Aceitam cartão?", "r": "Sim, aceitamos cartão de crédito."}]}</script>
+</head>
+<body>
+<div class="demo-faixa" id="faixa" hidden></div>
+
+<header>
+  <div class="wrap topo">
+    <a class="marca" href="#inicio"><span class="monograma" id="mono"></span><span><strong id="nome-topo"></strong><small id="seg-topo"></small></span></a>
+    <nav><a href="#servicos">Serviços</a><a href="#agendar" id="nav-ag">Agendar</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></nav>
+    <a class="btn btn-zap" data-zap="Olá! Vim pelo site e gostaria de mais informações."><svg class="ic" viewBox="0 0 32 32" fill="currentColor"><use href="#i-zap"/></svg><span>WhatsApp</span></a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="kicker" id="hero-kicker"></span>
+        <h1 id="hero-titulo"></h1>
+        <p class="sub" id="hero-sub"></p>
+        <div class="hero-acoes">
+          <a class="btn btn-zap" href="#agendar" id="hero-cta"><svg class="ic" viewBox="0 0 32 32" fill="currentColor"><use href="#i-zap"/></svg><span></span></a>
+          <a class="btn btn-claro" href="#servicos" id="hero-cta2">Ver serviços e preços</a>
+        </div>
+        <div class="selos">
+          <span class="selo"><span class="ponto" id="ponto"></span><span id="status-txt">Horário</span></span>
+          <span class="selo" id="selo-nota" hidden>★ <span></span></span>
+          <span class="selo" id="selo-local">📍 <span></span></span>
+        </div>
+      </div>
+      <aside class="cartao-hero revela">
+        <h3 id="destaque-titulo">Mais procurados</h3>
+        <ul class="mini-lista" id="destaques"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <section id="servicos">
+    <div class="wrap">
+      <div class="cab">
+        <div><span class="kicker">Serviços</span><h2 id="serv-titulo">O que fazemos</h2><p class="sub" id="serv-sub"></p></div>
+        <div class="filtros" id="filtros"></div>
+      </div>
+      <div class="grade" id="grade"></div>
+    </div>
+  </section>
+
+  <section id="agendar">
+    <div class="wrap ag-grid">
+      <div>
+        <span class="kicker" id="ag-kicker">Agendamento</span>
+        <h2 id="ag-titulo">Agende em 30 segundos</h2>
+        <p class="sub" id="ag-sub"></p>
+        <ol class="passos" id="passos"></ol>
+      </div>
+      <form class="ag" id="form" novalidate>
+        <div class="campo"><label for="f-serv" id="lbl-serv">Serviço</label><select id="f-serv"></select></div>
+        <div class="campo"><label for="f-nome">Seu nome</label><input id="f-nome" autocomplete="name" placeholder="Como podemos te chamar?"></div>
+        <div class="duas" id="extras" hidden></div>
+        <div class="campo" id="campo-data"><label for="f-data">Dia</label><input id="f-data" type="date"></div>
+        <div class="campo" id="campo-hora"><label>Horário</label><div class="horarios" id="horas"><span class="vazio">Escolha o dia para ver os horários.</span></div></div>
+        <div class="campo"><label for="f-obs">Observação (opcional)</label><textarea id="f-obs" rows="2" placeholder=""></textarea></div>
+        <div class="resumo" id="resumo" hidden></div>
+        <div class="erro" id="erro" role="alert"></div>
+        <button class="btn btn-zap" type="submit"><svg class="ic" viewBox="0 0 32 32" fill="currentColor"><use href="#i-zap"/></svg><span id="btn-enviar">Enviar pelo WhatsApp</span></button>
+      </form>
+    </div>
+  </section>
+
+  <section id="sobre">
+    <div class="wrap sobre-grid">
+      <div class="galeria revela" id="galeria"></div>
+      <div>
+        <span class="kicker">Sobre</span>
+        <h2 id="sobre-titulo"></h2>
+        <p class="sub" id="sobre-txt"></p>
+        <ul class="diferenciais" id="difs"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contato" style="padding-top:0">
+    <div class="wrap">
+      <span class="kicker">Onde estamos</span><h2>Visite a gente</h2>
+      <div class="contato-grid" style="margin-top:1.4rem">
+        <div class="caixa">
+          <strong>Horário de funcionamento</strong>
+          <table class="tabela-h" id="tab-h"></table>
+          <div class="linha-ct">📍 <span id="end"></span></div>
+          <div class="linha-ct">📞 <a id="tel"></a></div>
+          <div class="linha-ct" id="linha-ig" hidden>📷 <a id="ig" target="_blank" rel="noopener"></a></div>
+          <div style="margin-top:1.2rem;display:flex;gap:.6rem;flex-wrap:wrap">
+            <a class="btn btn-zap" data-zap="Olá! Vim pelo site e gostaria de mais informações."><svg class="ic" viewBox="0 0 32 32" fill="currentColor"><use href="#i-zap"/></svg>Chamar no WhatsApp</a>
+            <a class="btn btn-claro" id="rota" target="_blank" rel="noopener">Traçar rota</a>
+          </div>
+        </div>
+        <iframe class="mapa" id="mapa" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="padding-top:0">
+    <div class="wrap" style="max-width:820px">
+      <span class="kicker">Dúvidas</span><h2 style="margin-bottom:1.2rem">Perguntas frequentes</h2>
+      <div id="faqs"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span id="rod-nome"></span><span id="rod-cred"></span></div></footer>
+
+<a class="flutuante" data-zap="Olá! Vim pelo site e gostaria de mais informações." aria-label="Falar no WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><use href="#i-zap"/></svg></a>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="i-zap" viewBox="0 0 32 32"><path d="M16.04 3C9.08 3 3.43 8.64 3.43 15.6c0 2.22.58 4.39 1.69 6.3L3.33 28.5l6.77-1.77a12.6 12.6 0 0 0 5.94 1.5h.01c6.95 0 12.61-5.65 12.61-12.6 0-3.37-1.31-6.53-3.69-8.91A12.52 12.52 0 0 0 16.04 3zm0 23.09h-.01a10.5 10.5 0 0 1-5.35-1.46l-.38-.23-4.02 1.05 1.07-3.92-.25-.4a10.43 10.43 0 0 1-1.6-5.53c0-5.79 4.71-10.49 10.5-10.49 2.8 0 5.44 1.09 7.42 3.08a10.42 10.42 0 0 1 3.07 7.42c0 5.79-4.71 10.48-10.45 10.48zm5.76-7.86c-.32-.16-1.87-.92-2.16-1.03-.29-.1-.5-.16-.71.16-.21.32-.81 1.03-1 1.24-.18.21-.37.24-.68.08-.32-.16-1.33-.49-2.54-1.57-.94-.84-1.57-1.87-1.75-2.18-.18-.32-.02-.49.14-.65.14-.14.32-.37.47-.55.16-.18.21-.32.32-.53.1-.21.05-.4-.03-.55-.08-.16-.71-1.71-.97-2.34-.26-.62-.52-.53-.71-.54h-.6c-.21 0-.55.08-.84.4-.29.32-1.1 1.08-1.1 2.63s1.13 3.05 1.29 3.26c.16.21 2.22 3.39 5.38 4.75.75.32 1.34.52 1.8.66.76.24 1.44.21 1.99.13.61-.09 1.87-.76 2.13-1.5.26-.74.26-1.37.18-1.5-.08-.13-.29-.21-.61-.37z"/></symbol></svg>
+
+<script>
+(function(){
+const C = JSON.parse(document.getElementById('config').textContent);
+const $ = s => document.querySelector(s);
+const DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const DIAS_CURTO = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:v%1?2:0});
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const zapNum = String(C.whatsapp).replace(/\D/g,'');
+const zapLink = msg => 'https://wa.me/' + zapNum + '?text=' + encodeURIComponent(msg);
+
+// tema
+if (C.cores) for (const [k,v] of Object.entries(C.cores)) document.documentElement.style.setProperty('--'+k, v);
+document.title = C.titulo_pagina || C.nome;
+document.querySelector('meta[name=description]').content = C.descricao || '';
+
+// faixa de demonstração
+if (C.demo){ const f=$('#faixa'); f.hidden=false; f.innerHTML = C.demo;
+  const rb=document.createElement('meta'); rb.name='robots'; rb.content='noindex,nofollow'; document.head.appendChild(rb); } // demo não aparece no Google
+
+// textos simples
+const set = (sel, txt) => { const e=$(sel); if(e && txt!=null) e.textContent = txt; };
+set('#mono', C.monograma || C.nome.trim()[0]);
+set('#nome-topo', C.nome); set('#seg-topo', C.segmento);
+set('#hero-kicker', C.hero.kicker); $('#hero-titulo').innerHTML = C.hero.titulo; set('#hero-sub', C.hero.sub);
+set('#hero-cta span', C.hero.cta || 'Agendar pelo WhatsApp');
+set('#selo-local span', C.bairro);
+if (C.hero.cta2){ const b=$('#hero-cta2'); b.textContent=C.hero.cta2.texto; b.href=C.hero.cta2.url; if(/^http/.test(C.hero.cta2.url)){ b.target='_blank'; b.rel='noopener'; } }
+if (C.nota){ $('#selo-nota').hidden=false; set('#selo-nota span', C.nota); }
+set('#serv-titulo', C.servicos_titulo); set('#serv-sub', C.servicos_sub);
+set('#ag-kicker', C.agenda.kicker); set('#ag-titulo', C.agenda.titulo); set('#ag-sub', C.agenda.sub);
+set('#lbl-serv', C.agenda.rotulo_servico); set('#btn-enviar', C.agenda.botao);
+$('#f-obs').placeholder = C.agenda.placeholder_obs || '';
+if (C.agenda.rotulo_obs) set('label[for=f-obs]', C.agenda.rotulo_obs);
+$('#passos').innerHTML = C.agenda.passos.map(p=>`<li>${esc(p)}</li>`).join('');
+const EXTRAS = C.agenda.campos_extra || (C.agenda.campo_extra ? [C.agenda.campo_extra] : []);
+if (EXTRAS.length){ $('#extras').hidden=false; $('#extras').innerHTML = EXTRAS.map((x,i)=>`<div class="campo"><label for="f-x${i}">${esc(x.rotulo)}${x.obrigatorio?'':' (opcional)'}</label><input id="f-x${i}" class="f-extra" placeholder="${esc(x.placeholder||'')}"></div>`).join(''); }
+if (C.agenda.sem_horario){ $('#campo-hora').hidden = true; set('#campo-data label', C.agenda.rotulo_data || 'Dia de preferência'); }
+set('#destaque-titulo', C.destaques_titulo);
+set('#sobre-titulo', C.sobre.titulo); set('#sobre-txt', C.sobre.texto);
+$('#difs').innerHTML = C.sobre.diferenciais.map(d=>`<li>${esc(d)}</li>`).join('');
+$('#galeria').innerHTML = (C.sobre.fotos||[]).map(f=> f.src ? `<div class="foto" style="padding:0"><img src="${esc(f.src)}" alt="${esc(f.legenda||'')}" style="width:100%;height:100%;object-fit:cover"></div>` : `<div class="foto">${esc(f.legenda||'')}</div>`).join('');
+set('#end', C.endereco);
+const tel=$('#tel'); tel.textContent = C.telefone; tel.href = 'tel:+55'+String(C.telefone).replace(/\D/g,'');
+if (C.instagram){ $('#linha-ig').hidden=false; const ig=$('#ig'); ig.textContent='@'+C.instagram; ig.href='https://instagram.com/'+C.instagram; }
+$('#mapa').src = 'https://www.google.com/maps?q=' + encodeURIComponent(C.endereco) + '&output=embed';
+$('#rota').href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(C.endereco);
+$('#faqs').innerHTML = C.faq.map(q=>`<details><summary>${esc(q.p)}</summary><p>${esc(q.r)}</p></details>`).join('');
+set('#rod-nome', '© ' + new Date().getFullYear() + ' ' + C.nome + ' · ' + C.endereco);
+if (C.credito) $('#rod-cred').innerHTML = C.credito;
+
+// links de WhatsApp genéricos
+document.querySelectorAll('[data-zap]').forEach(a=>{ a.href = zapLink(a.dataset.zap); a.target='_blank'; a.rel='noopener'; });
+
+// serviços
+const servs = C.servicos;
+const precoTxt = s => s.preco==null ? 'Sob consulta' : (s.a_partir ? 'a partir de ' : '') + brl(s.preco);
+$('#destaques').innerHTML = servs.filter(s=>s.destaque).slice(0,5).map(s=>`<li><span>${esc(s.nome)}</span><span>${precoTxt(s)}</span></li>`).join('');
+const cats = ['Todos', ...new Set(servs.map(s=>s.categoria))];
+let catAtual = 'Todos';
+function renderGrade(){
+  $('#filtros').innerHTML = cats.length>2 ? cats.map(c=>`<button type="button" class="filtro ${c===catAtual?'ativo':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('') : '';
+  $('#grade').innerHTML = servs.map((s,i)=>({s,i})).filter(o=>catAtual==='Todos'||o.s.categoria===catAtual).map(({s,i})=>`
+    <article class="servico">
+      <h3>${esc(s.nome)}</h3><p>${esc(s.desc||'')}</p>
+      <div class="rodape"><div class="preco">${s.preco==null?'Sob consulta':brl(s.preco)}${s.a_partir?'<small>a partir de</small>':''}${s.duracao?`<small>${esc(s.duracao)}</small>`:''}</div>
+      <button type="button" data-i="${i}">${esc(C.agenda.botao_servico||'Agendar')}</button></div>
+    </article>`).join('');
+}
+renderGrade();
+$('#filtros').addEventListener('click', e=>{ const b=e.target.closest('.filtro'); if(!b) return; catAtual=b.dataset.c; renderGrade(); });
+$('#grade').addEventListener('click', e=>{ const b=e.target.closest('button[data-i]'); if(!b) return; $('#f-serv').value=b.dataset.i; atualizaResumo(); $('#agendar').scrollIntoView({behavior:'smooth'}); setTimeout(()=>$('#f-nome').focus({preventScroll:true}),600); });
+
+// select de serviços
+$('#f-serv').innerHTML = `<option value="">Selecione…</option>` + cats.filter(c=>c!=='Todos').map(c=>`<optgroup label="${esc(c)}">`+servs.map((s,i)=>({s,i})).filter(o=>o.s.categoria===c).map(({s,i})=>`<option value="${i}">${esc(s.nome)} · ${precoTxt(s)}</option>`).join('')+`</optgroup>`).join('');
+
+// horários de funcionamento: C.horarios = {"1":["09:00","19:00"], ...} chave = getDay()
+const H = C.horarios;
+const min = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+const hhmm = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+$('#tab-h').innerHTML = [1,2,3,4,5,6,0].map(d=>`<tr data-d="${d}"><td>${DIAS[d][0].toUpperCase()+DIAS[d].slice(1)}</td><td>${H[d]?H[d].join(' às '):'Fechado'}</td></tr>`).join('');
+function agoraSP(){ // horário de Brasília independente do fuso do visitante
+  const p = new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());
+  const g = t => p.find(x=>x.type===t).value;
+  return { d: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')), m: (Number(g('hour'))%24)*60 + Number(g('minute')) };
+}
+function status(){
+  const {d,m} = agoraSP();
+  document.querySelectorAll('#tab-h tr').forEach(tr=>tr.classList.toggle('hoje', Number(tr.dataset.d)===d));
+  const h = H[d]; const ponto=$('#ponto');
+  if (h && m>=min(h[0]) && m<min(h[1])){ ponto.className='ponto aberto'; $('#status-txt').textContent = 'Aberto agora · até ' + h[1]; return; }
+  ponto.className='ponto fechado';
+  for (let k=0;k<8;k++){ const dd=(d+k)%7, hh=H[dd]; if(!hh) continue; if(k===0 && m>=min(hh[0])) continue;
+    $('#status-txt').textContent = 'Fechado · abre ' + (k===0?'hoje':k===1?'amanhã':DIAS_CURTO[dd].toLowerCase()) + ' às ' + hh[0]; return; }
+  $('#status-txt').textContent = 'Fechado';
+}
+status(); setInterval(status, 60000);
+
+// data e horários livres
+const fData = $('#f-data');
+const hojeISO = () => { const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date()); return p; };
+fData.min = hojeISO();
+const maxD = new Date(); maxD.setDate(maxD.getDate()+ (C.agenda.dias_a_frente||30)); fData.max = maxD.toISOString().slice(0,10);
+let horaSel = '';
+function diaDaData(iso){ const [y,mo,da]=iso.split('-').map(Number); return new Date(y,mo-1,da).getDay(); }
+function renderHoras(){
+  horaSel=''; const box=$('#horas'); const v=fData.value;
+  if(!v){ box.innerHTML='<span class="vazio">Escolha o dia para ver os horários.</span>'; return; }
+  const h = H[diaDaData(v)];
+  if(!h){ box.innerHTML='<span class="vazio">Não abrimos neste dia. Escolha outra data.</span>'; return; }
+  const passo = C.agenda.intervalo_min || 30; let ini=min(h[0]), fim=min(h[1]) - (C.agenda.ultimo_antes_min||passo);
+  if (v===hojeISO()){ const {m}=agoraSP(); ini=Math.max(ini, Math.ceil((m+60)/passo)*passo); }
+  const pausa = C.agenda.pausa ? C.agenda.pausa.map(min) : null; // ex.: ["13:00","14:00"] = almoço
+  const slots=[]; for(let t=ini;t<=fim;t+=passo){ if(pausa && t>=pausa[0] && t<pausa[1]) continue; slots.push(hhmm(t)); }
+  box.innerHTML = slots.length ? slots.map(s=>`<button type="button" data-h="${s}">${s}</button>`).join('') : '<span class="vazio">Sem horários hoje. Escolha outro dia.</span>';
+}
+fData.addEventListener('change', ()=>{ renderHoras(); atualizaResumo(); });
+$('#horas').addEventListener('click', e=>{ const b=e.target.closest('button[data-h]'); if(!b) return; horaSel=b.dataset.h; document.querySelectorAll('#horas button').forEach(x=>x.classList.toggle('sel',x===b)); atualizaResumo(); });
+['#f-serv','#f-nome','#f-obs'].forEach(s=>$(s).addEventListener('input', atualizaResumo));
+document.querySelectorAll('.f-extra').forEach(el=>el.addEventListener('input', atualizaResumo));
+
+function dataBR(iso){ const [y,m,d]=iso.split('-'); return `${d}/${m} (${DIAS[diaDaData(iso)]})`; }
+function montaMsg(){
+  const s = servs[$('#f-serv').value];
+  const L = [C.agenda.saudacao || `Olá, ${C.nome}! Quero agendar pelo site:`];
+  if (s) L.push(`• ${C.agenda.rotulo_servico||'Serviço'}: ${s.nome}${s.preco==null?'':' ('+precoTxt(s)+')'}`);
+  if (fData.value) L.push(`• ${C.agenda.sem_horario?'Dia de preferência':'Dia'}: ${dataBR(fData.value)}`);
+  if (horaSel) L.push(`• Horário: ${horaSel}`);
+  EXTRAS.forEach((x,i)=>{ const v=$('#f-x'+i).value.trim(); if(v) L.push(`• ${x.rotulo}: ${v}`); });
+  if ($('#f-obs').value.trim()) L.push(`• ${C.agenda.rotulo_obs_msg||'Obs.'}: ${$('#f-obs').value.trim()}`);
+  L.push(`• Nome: ${$('#f-nome').value.trim()}`);
+  return L.join('\n');
+}
+function atualizaResumo(){
+  const r=$('#resumo'); const temAlgo = $('#f-serv').value || fData.value;
+  r.hidden = !temAlgo; if(temAlgo) r.textContent = 'Mensagem que será enviada:\n' + montaMsg();
+  $('#erro').textContent='';
+}
+$('#form').addEventListener('submit', e=>{
+  e.preventDefault();
+  const falta=[];
+  if(!$('#f-serv').value) falta.push((C.agenda.rotulo_servico||'serviço').toLowerCase());
+  if(!$('#f-nome').value.trim()) falta.push('seu nome');
+  if(!fData.value) falta.push('o dia');
+  if(!C.agenda.sem_horario && !horaSel) falta.push('o horário');
+  EXTRAS.forEach((x,i)=>{ if(x.obrigatorio && !$('#f-x'+i).value.trim()) falta.push(x.rotulo.toLowerCase()); });
+  if(C.agenda.obs_obrigatoria && !$('#f-obs').value.trim()) falta.push(($('label[for=f-obs]').textContent||'a descrição').toLowerCase().replace(/\?$/,''));
+  if(falta.length){ $('#erro').textContent = 'Falta preencher: ' + falta.join(', ') + '.'; return; }
+  window.open(zapLink(montaMsg()), '_blank', 'noopener');
+});
+
+// SEO local: dados estruturados
+const ld = {"@context":"https://schema.org","@type":C.schema_tipo||"LocalBusiness","name":C.nome,"telephone":C.telefone,"address":{"@type":"PostalAddress","streetAddress":C.endereco,"addressLocality":C.cidade||"São Paulo","addressRegion":"SP","addressCountry":"BR"},
+  "openingHoursSpecification":Object.entries(H).filter(([,v])=>v).map(([d,v])=>({"@type":"OpeningHoursSpecification","dayOfWeek":"https://schema.org/"+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d],"opens":v[0],"closes":v[1]}))};
+const sc=document.createElement('script'); sc.type='application/ld+json'; sc.textContent=JSON.stringify(ld); document.head.appendChild(sc);
+
+// animação de entrada
+const io = new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('vis'); io.unobserve(en.target);} }),{threshold:.15});
+document.querySelectorAll('.revela').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>
